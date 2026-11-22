@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from "next/server";
 import bcrypt from "bcrypt";
 import { findUserForLogin } from "@/lib/userRepository";
+import { queueAccountMessage } from "@/lib/notificationRepository";
 import { createSession, SESSION_COOKIE, sessionCookieOptions } from "@/lib/session";
 import { checkRateLimit, getClientIp } from "@/lib/rateLimit";
 
@@ -79,6 +80,9 @@ export async function POST(request: NextRequest) {
 
     // FR5: start a session and send its token to the browser in a cookie
     const token = await createSession(user.id);
+
+    // FR4, NFR9: queue the login message (only queued if they opted in); a failure here never blocks login
+    await queueAccountMessage(user.id, "login").catch((err) => console.error("Could not queue the login message:", err));
     const response = NextResponse.json({ message: "Logged in" }, { status: 200 });
     response.cookies.set(SESSION_COOKIE, token, sessionCookieOptions);
     return response;

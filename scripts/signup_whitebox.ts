@@ -1,4 +1,4 @@
-// White-box tests for POST /api/signup: one test per basis path of its control flow graph (V(G) = 13),
+// White-box tests for POST /api/signup: one test per basis path of its control flow graph (V(G) = 15),
 // plus MC/DC for two compound decisions. Graph: diagrams/cfg/signup_cfg.png
 // Needs the dev server running. Run: npx tsx scripts/signup_whitebox.ts
 import dotenv from "dotenv";
@@ -9,6 +9,7 @@ const URL = "http://localhost:3000/api/signup";
 
 let passed = 0;
 let failed = 0;
+let noted = 0;
 
 // A fake client IP per request, so the rate limiter (NFR4) does not interfere; random per run
 const ipPrefix = `10.${1 + Math.floor(Math.random() * 250)}.${1 + Math.floor(Math.random() * 250)}`;
@@ -25,8 +26,8 @@ function validBody(overrides: Record<string, unknown> = {}): Record<string, unkn
     email: `tst${rand().toLowerCase()}@whitebox.test`,
     password: "Passw0rd!x",
     phone: "+573001234567",
-    address: "Calle 14 #8-32, Pereira",
-    emailOptIn: true,
+    addressLat: 4.8133, addressLng: -75.6961,
+    notifyOptIn: true,
     ...overrides,
   };
 }
@@ -41,11 +42,12 @@ const MSG = {
   R6: "Invalid email format",
   R7: "Invalid phone number format",
   R8: "Password must be between 8 and 72 characters",
-  R9: "emailOptIn must be true or false",
-  R10: "An account with this email already exists. Log in instead.",
-  R11: "National ID already exists",
-  R12: "Something went wrong creating your account",
-  R13: "Account created successfully",
+  R9: "notifyOptIn must be true or false",
+  R10: "Choose where your address is on the map",
+  R11: "An account with this email already exists. Log in instead.",
+  R12: "National ID already exists",
+  R13: "Something went wrong creating your account",
+  R14: "Account created successfully",
 };
 
 interface Reply {
@@ -68,6 +70,12 @@ async function post(body: unknown, opts: { ip?: string; raw?: string } = {}): Pr
 }
 
 // A path is confirmed by both status and message, since several return nodes share a status
+// A path that cannot be run from here, with the reason
+function note(id: string, path: string, reason: string) {
+  noted++;
+  console.log(`\x1b[33mNOTE\x1b[0m  ${id.padEnd(9)} ${path}  [${reason}]`);
+}
+
 function check(id: string, path: string, reply: Reply, status: number, message: string) {
   const ok = reply.status === status && reply.message === message;
   ok ? passed++ : failed++;
@@ -85,6 +93,7 @@ async function main() {
 
   // Deletes test sessions and users (IDs starting with TST), sessions first
   const cleanup = async () => {
+    await db.execute("DELETE FROM notification_queue WHERE user_id LIKE 'TST%'"); // FR4: signup and login confirmations
     await db.execute("DELETE FROM sessions WHERE user_id LIKE 'TST%'");
     await db.execute("DELETE FROM users WHERE id LIKE 'TST%'");
     await db.commit();
@@ -96,7 +105,7 @@ async function main() {
     const existing = validBody();
     await post(existing);
 
-    console.log("\nBasis paths (V(G) = 13)");
+    console.log("\nBasis paths (V(G) = 15)");
 
     // Path 1: five attempts fill the limit, and the sixth takes the rate-limit exit
     const ip = nextIp();
@@ -110,14 +119,18 @@ async function main() {
     check("CP-CB-06", "D1-D5(F) D6(T) -> R6", await post(validBody({ email: "bad" })), 400, MSG.R6);
     check("CP-CB-07", "D1-D6(F) D7(T) -> R7", await post(validBody({ phone: "12ab" })), 400, MSG.R7);
     check("CP-CB-08", "D1-D7(F) D8(T) -> R8", await post(validBody({ password: "short1" })), 400, MSG.R8);
-    check("CP-CB-09", "D1-D8(F) D9(T) -> R9", await post(validBody({ emailOptIn: "false" })), 400, MSG.R9);
-    check("CP-CB-10", "D1-D9(F) D10(T) -> R10", await post(validBody({ email: existing.email })), 409, MSG.R10);
-    check("CP-CB-11", "D1-D10(F) D11(T) -> R11", await post(validBody({ id: existing.id })), 409, MSG.R11);
+    check("CP-CB-09", "D1-D8(F) D9(T) -> R9", await post(validBody({ notifyOptIn: "false" })), 400, MSG.R9);
+    // Path 10 (schema change 006): the address arrives without its pin on the map
+    check("CP-CB-10", "D1-D9(F) D10(T) -> R10", await post(validBody({ addressLat: undefined, addressLng: undefined })), 400, MSG.R10);
+    check("CP-CB-11", "D1-D10(F) D11(T) -> R11", await post(validBody({ email: existing.email })), 409, MSG.R11);
+    check("CP-CB-12", "D1-D11(F) D12(T) -> R12", await post(validBody({ id: existing.id })), 409, MSG.R12);
 
-    // Path 12: 120 "ñ" pass the length check but are 240 bytes, so Oracle rejects the insert (accepted limitation)
-    check("CP-CB-12", "D1-D11(F) D12(T) -> R12", await post(validBody({ name: "ñ".repeat(120) })), 500, MSG.R12);
+    // Path 13: 120 "ñ" pass the length check but are 240 bytes, so Oracle rejects the insert (accepted limitation)
+    check("CP-CB-13", "D1-D12(F) D13(T) -> R13", await post(validBody({ name: "ñ".repeat(120) })), 500, MSG.R13);
 
-    check("CP-CB-13", "D1-D12(F) -> R13", await post(validBody()), 201, MSG.R13);
+    check("CP-CB-14", "D1-D13(F) D14(F) -> R14", await post(validBody()), 201, MSG.R14);
+    note("CP-CB-15", "D14(T) -> R14",
+      "only if the database fails between creating the account and queueing its welcome message; logged, signup still succeeds");
 
     console.log("\nMC/DC for D3: typeof body !== 'object' || body === null || Array.isArray(body)");
     check("MC-D3-1", "F F F (object) -> continues to D4", await post({}), 400, MSG.R4);
@@ -125,18 +138,29 @@ async function main() {
     check("MC-D3-3", "F T F (null)", await post(null, { raw: "null" }), 400, MSG.R3);
     check("MC-D3-4", "F F T (array)", await post([]), 400, MSG.R3);
 
-    console.log("\nMC/DC for D9: emailOptIn !== undefined && typeof emailOptIn !== 'boolean'");
+    // D4's blank condition (Account module): it alone decides the outcome; the all-false case is CP-CB-14.
+    // The five "missing" conditions are uniform and covered by CP-CB-04.
+    console.log("\nMC/DC for D4's blank condition: ... || isBlank(name)");
+    check("MC-D4-1", "isBlank(name) T, the rest F", await post(validBody({ name: "   " })), 400, MSG.R4);
+
+    console.log("\nMC/DC for D9: notifyOptIn !== undefined && typeof notifyOptIn !== 'boolean'");
     const absent = validBody();
-    delete absent.emailOptIn;
-    check("MC-D9-1", "F T (absent) -> accepted", await post(absent), 201, MSG.R13);
-    check("MC-D9-2", "T F (false) -> accepted", await post(validBody({ emailOptIn: false })), 201, MSG.R13);
-    check("MC-D9-3", 'T T (text "false") -> rejected', await post(validBody({ emailOptIn: "false" })), 400, MSG.R9);
+    delete absent.notifyOptIn;
+    check("MC-D9-1", "F T (absent) -> accepted", await post(absent), 201, MSG.R14);
+    check("MC-D9-2", "T F (false) -> accepted", await post(validBody({ notifyOptIn: false })), 201, MSG.R14);
+    check("MC-D9-3", 'T T (text "false") -> rejected', await post(validBody({ notifyOptIn: "false" })), 400, MSG.R9);
+
+    // FR1, FR28 (schema change 006): each coordinate alone decides the outcome
+    console.log("\nMC/DC for D10: !isLatitude(addressLat) || !isLongitude(addressLng)");
+    check("MC-D10-1", "F F (a point in Pereira) -> accepted", await post(validBody()), 201, MSG.R14);
+    check("MC-D10-2", "T F (latitude 91) -> rejected", await post(validBody({ addressLat: 91 })), 400, MSG.R10);
+    check("MC-D10-3", 'F T (longitude "-75.69", text) -> rejected', await post(validBody({ addressLng: "-75.69" })), 400, MSG.R10);
   } finally {
     await cleanup();
     await db.close();
   }
 
-  console.log(`\n${passed} passed, ${failed} failed, ${passed + failed} total`);
+  console.log(`\n${passed} passed, ${failed} failed, ${noted} noted, ${passed + failed + noted} total`);
 }
 
 main().catch((err) => {

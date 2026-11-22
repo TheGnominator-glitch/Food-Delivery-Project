@@ -27,7 +27,6 @@ export interface CheckoutQuote {
   distanceKm: number;
   total: number;
   creditBalance: number;
-  deliveryAddress: string;
   hasActiveOrder: boolean;
 }
 
@@ -128,10 +127,10 @@ export async function getCheckoutQuote(userId: string, point: Point): Promise<Ch
   const connection = await getConnection();
   try {
     const userResult = await connection.execute(
-      `SELECT credit_balance, address FROM users WHERE id = :userId`,
+      `SELECT credit_balance FROM users WHERE id = :userId`,
       { userId }
     );
-    const [creditBalance, address] = (userResult.rows as unknown[][])[0];
+    const [creditBalance] = (userResult.rows as unknown[][])[0];
     const { items, restaurants } = await loadCart(connection, userId, false);
     const { plan, subtotal, total } = price(items, restaurants, point);
     return {
@@ -143,7 +142,6 @@ export async function getCheckoutQuote(userId: string, point: Point): Promise<Ch
       distanceKm: plan.distanceKm,
       total,
       creditBalance: Number(creditBalance),
-      deliveryAddress: String(address),
       hasActiveOrder: await hasActiveOrder(connection, userId),
     };
   } finally {
@@ -159,10 +157,10 @@ export async function placeOrder(userId: string, point: Point, expectedTotal: nu
   try {
     // Locking the user's row makes two simultaneous checkouts by the same user run one after the other
     const userResult = await connection.execute(
-      `SELECT credit_balance, address, email_opt_in FROM users WHERE id = :userId FOR UPDATE`,
+      `SELECT credit_balance, notify_opt_in FROM users WHERE id = :userId FOR UPDATE`,
       { userId }
     );
-    const [balanceValue, address, optIn] = (userResult.rows as unknown[][])[0];
+    const [balanceValue, optIn] = (userResult.rows as unknown[][])[0];
     const creditBalance = Number(balanceValue);
 
     // One active order at a time
@@ -178,13 +176,13 @@ export async function placeOrder(userId: string, point: Point, expectedTotal: nu
     // FR20: not enough credits; the page sends the user to Buy Credits
     if (creditBalance < total) return { outcome: "insufficient-credits", total, creditBalance };
 
-    // FR23: the order, with a copy of the address and the delivery point
+    // FR23: the order, with its delivery point (the address is the pin: schema change 007)
     const orderInsert = await connection.execute(
-      `INSERT INTO orders (user_id, subtotal, delivery_cost, total, delivery_address, delivery_lat, delivery_lng)
-       VALUES (:userId, :subtotal, :deliveryCost, :total, :address, :lat, :lng)
+      `INSERT INTO orders (user_id, subtotal, delivery_cost, total, delivery_lat, delivery_lng)
+       VALUES (:userId, :subtotal, :deliveryCost, :total, :lat, :lng)
        RETURNING id INTO :id`,
       {
-        userId, subtotal, deliveryCost: plan.deliveryCost, total, address: String(address),
+        userId, subtotal, deliveryCost: plan.deliveryCost, total,
         lat: point.lat, lng: point.lng, id: { dir: oracledb.BIND_OUT, type: oracledb.NUMBER },
       }
     );

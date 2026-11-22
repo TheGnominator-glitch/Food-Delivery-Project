@@ -1,4 +1,4 @@
-// FR3: white-box tests for POST /api/login. One test per basis path of its control flow graph (V(G) = 9),
+// FR3: white-box tests for POST /api/login. One test per basis path of its control flow graph (V(G) = 10),
 // plus MC/DC for D8, the decision that grants access. Graph: diagrams/cfg/login_cfg.png
 // Path 6 needs the database to fail, so it is checked by scripts/outage_check.ts.
 // Needs the dev server running. Run: npx tsx scripts/login_whitebox.ts
@@ -72,8 +72,8 @@ async function register(password: string) {
     email: `tst${rand().toLowerCase()}@whitebox.test`,
     password,
     phone: "+573001234567",
-    address: "Calle 14 #8-32, Pereira",
-    emailOptIn: false,
+    addressLat: 4.8133, addressLng: -75.6961,
+    notifyOptIn: false,
   };
   const res = await post("/api/signup", account);
   if (res.status !== 201) throw new Error(`Setup failed: signup returned ${res.status}`);
@@ -89,6 +89,7 @@ async function main() {
 
   // Deletes test sessions and users (IDs starting with TST), sessions first
   const cleanup = async () => {
+    await db.execute("DELETE FROM notification_queue WHERE user_id LIKE 'TST%'"); // FR4: signup and login confirmations
     await db.execute("DELETE FROM sessions WHERE user_id LIKE 'TST%'");
     await db.execute("DELETE FROM users WHERE id LIKE 'TST%'");
     await db.commit();
@@ -101,7 +102,7 @@ async function main() {
     const longUser = await register("a".repeat(72));
     const unknownEmail = `tst${rand().toLowerCase()}@whitebox.test`;
 
-    console.log("\nBasis paths (V(G) = 9)");
+    console.log("\nBasis paths (V(G) = 10)");
 
     // Path 1: five attempts fill the limit, and the sixth takes the rate-limit exit
     const ip = nextIp();
@@ -130,7 +131,9 @@ async function main() {
 
     // Path 9: known email, right password -> session cookie
     const ok = await post("/api/login", { email: user.email, password: user.password });
-    check("CP-L-09", "D6(F) D7(T) D8(F) -> R8", ok, 200, MSG.R8, ok.cookie !== "");
+    check("CP-L-09", "D6(F) D7(T) D8(F) D9(F) -> R8", ok, 200, MSG.R8, ok.cookie !== "");
+    note("CP-L-10", "D9(T) -> R8",
+      "only if the database fails between creating the session and queueing the login message; logged, login still succeeds");
 
     console.log("\nMC/DC for D8: !user || !passwordMatches");
     const mc1 = await post("/api/login", { email: user.email, password: user.password });

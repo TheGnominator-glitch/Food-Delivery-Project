@@ -25,8 +25,8 @@ function validBody(overrides: Record<string, unknown> = {}) {
     email: `tst${rand().toLowerCase()}@blackbox.test`,
     password: "Passw0rd!x",
     phone: "+573001234567",
-    address: "Calle 14 #8-32, Pereira",
-    emailOptIn: true,
+    addressLat: 4.8133, addressLng: -75.6961,
+    notifyOptIn: true,
     ...overrides,
   };
 }
@@ -67,6 +67,7 @@ async function main() {
 
   // Deletes test sessions and users (IDs starting with TST), sessions first
   const cleanup = async () => {
+    await db.execute("DELETE FROM notification_queue WHERE user_id LIKE 'TST%'"); // FR4: signup and login confirmations
     await db.execute("DELETE FROM sessions WHERE user_id LIKE 'TST%'");
     await db.execute("DELETE FROM users WHERE id LIKE 'TST%'");
     await db.commit();
@@ -83,6 +84,8 @@ async function main() {
     await expectStatus("EP-3", "phone with letters", validBody({ phone: "30012abc45" }), 400);
     await expectStatus("EP-4", "required field missing (no name)", validBody({ name: "" }), 400);
     await expectStatus("EP-5", "email already registered", validBody({ email: existing.email }), 409);
+    // FR1, FR28 (schema change 006): the address must come with its pin on the map
+    await expectStatus("EP-6", "address without its pin on the map", validBody({ addressLat: undefined, addressLng: undefined }), 400);
 
     // 2. Boundary value analysis (NFR5): values at the edges of each limit
     console.log("\n2. Boundary value analysis (phone: 7-15 digits, name: up to 120)");
@@ -92,6 +95,8 @@ async function main() {
     await expectStatus("BV-3", "15 digits (maximum)", validBody({ phone: "1".repeat(15) }), 201);
     await expectStatus("BV-4", "16 digits (just above maximum)", validBody({ phone: "1".repeat(16) }), 400);
     await expectStatus("BV-5", "name of 121 characters (just above the 120 maximum)", validBody({ name: "A".repeat(121) }), 400);
+    await expectStatus("BV-6", "pin latitude 90 (the maximum)", validBody({ addressLat: 90 }), 201);
+    await expectStatus("BV-7", "pin latitude 90.000001 (just above)", validBody({ addressLat: 90.000001 }), 400);
 
     // 3. Decision table (FR1, FR2): each combination of conditions has one outcome
     console.log("\n3. Decision table (signup rules)");
@@ -141,10 +146,10 @@ async function main() {
       `${sqlRes.status} and table ${tableAlive ? "intact" : "MISSING"}`);
 
     // FR34: consent is never inferred from a non-boolean value
-    const optInBody = validBody({ emailOptIn: "false" });
+    const optInBody = validBody({ notifyOptIn: "false" });
     await post(optInBody);
     const optInRow = await db.execute(
-      "SELECT email_opt_in FROM users WHERE id = :id",
+      "SELECT notify_opt_in FROM users WHERE id = :id",
       { id: optInBody.id }
     );
     const optInStored = (optInRow.rows as unknown[][])[0]?.[0];
@@ -164,6 +169,10 @@ async function main() {
 
     const getRes = await fetch(URL, { method: "GET" });
     check("EG-5", "GET on a POST-only endpoint", "405", String(getRes.status));
+
+    // FR1: a name made only of spaces counts as missing (rule added with the Account module)
+    const blankName = await post(validBody({ name: "   " }));
+    check("EG-6", "a name of only spaces", "400", String(blankName.status));
   } finally {
     await cleanup();
     await db.close();

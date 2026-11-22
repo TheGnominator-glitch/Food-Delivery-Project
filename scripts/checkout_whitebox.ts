@@ -88,15 +88,15 @@ async function main() {
   await cleanup();
 
   // Registers an account (which logs it in) and returns its id and session token
-  async function register(emailOptIn = false) {
+  async function register(notifyOptIn = false) {
     const account = {
       id: "TST" + rand(),
       name: "Checkout Whitebox",
       email: `tst${rand().toLowerCase()}@whitebox.test`,
       password: "Passw0rd!x",
       phone: "+573001234567",
-      address: "Calle 14 #8-32, Pereira",
-      emailOptIn,
+      addressLat: 4.8133, addressLng: -75.6961,
+      notifyOptIn,
     };
     const res = await call("POST", "/api/signup", { body: account });
     const token = res.cookie.split(";")[0].split("=")[1];

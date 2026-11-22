@@ -26,3 +26,23 @@ export const MINUTES_PER_KM = 3;
 
 // FR28: where the Checkout pin starts when the browser cannot give a location (Plaza de Bolívar, Pereira)
 export const DEFAULT_DELIVERY_POINT = { lat: 4.813333, lng: -75.696111 };
+
+// FR26: the order statuses, in order (the same values as the CHECK constraint on orders.status)
+export const ORDER_STATUSES = ["Placed", "Driver Assigned", "On the way", "Delivered"] as const;
+export type OrderStatus = (typeof ORDER_STATUSES)[number];
+
+// FR26, FR29: the timeline, in simulated minutes after the order is placed. The driver is assigned
+// at 5 minutes, leaves after PREP_MINUTES and drives at MINUTES_PER_KM, as in the checkout estimate.
+export const DRIVER_ASSIGNED_AFTER_MINUTES = 5;
+
+// FR29, NFR2: how often the timer moves orders on, and how often the Tracking page asks for the driver
+export const TIMER_TICK_MS = 5000;
+export const TRACKING_POLL_MS = 5000;
+
+// NFR8: a failed Discord message is retried up to 3 times, at least 1 minute apart, then marked failed
+export const NOTIFY_MAX_RETRIES = 3;
+export const NOTIFY_RETRY_MINUTES = 1;
+// Messages for a user who opted in but has not connected Discord yet wait this long, then are marked failed
+export const NOTIFY_HOLD_HOURS = 24;
+// At most this many messages are sent per timer tick (Discord's limits are far above this)
+export const NOTIFY_BATCH = 10;

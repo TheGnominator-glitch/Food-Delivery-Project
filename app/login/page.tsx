@@ -1,9 +1,12 @@
 "use client";
 
-import { useState, type FormEvent, type InputHTMLAttributes } from "react";
+import { useState, type FormEvent } from "react";
 import { useRouter } from "next/navigation";
+import { Field } from "@/components/Field";
+import { AddressPin } from "@/components/AddressPin";
+import type { Point } from "@/lib/geo";
 
-// The page's two modes, chosen by the user with a toggle 
+// The page's two modes, chosen by the user with a toggle (system flow)
 type Mode = "login" | "signup";
 
 // Signup/Login page: FR1 (sign up) and FR3 (log in)
@@ -12,6 +15,9 @@ export default function LoginPage() {
   const [mode, setMode] = useState<Mode>("login");
   const [error, setError] = useState("");
   const [busy, setBusy] = useState(false);
+  // FR1, FR28: the address's pin, and whether it is still only the city-center guess
+  const [pin, setPin] = useState<Point | null>(null);
+  const [pinGuessed, setPinGuessed] = useState(false);
 
   function switchMode(next: Mode) {
     setMode(next);
@@ -22,6 +28,11 @@ export default function LoginPage() {
   async function handleSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     setError("");
+    // FR1, FR28: never save the city-center guess as someone's address
+    if (mode === "signup" && (!pin || pinGuessed)) {
+      setError("Move the pin to where your address is");
+      return;
+    }
     setBusy(true);
 
     const form = new FormData(event.currentTarget);
@@ -34,9 +45,10 @@ export default function LoginPage() {
             email: form.get("email"),
             password: form.get("password"),
             phone: form.get("phone"),
-            address: form.get("address"),
+            addressLat: pin?.lat,
+            addressLng: pin?.lng,
             // FR34: only an explicitly ticked box counts as consent
-            emailOptIn: form.get("emailOptIn") === "on",
+            notifyOptIn: form.get("notifyOptIn") === "on",
           };
 
     try {
@@ -46,6 +58,13 @@ export default function LoginPage() {
         body: JSON.stringify(body),
       });
       if (res.ok) {
+        // FR34: a new user who ticked the box goes straight on to connect Discord, then lands on Home.
+        // A full page load (not the router): the address is an API route that sends the browser on to Discord.
+        if (mode === "signup" && form.get("notifyOptIn") === "on") {
+          // eslint-disable-next-line @next/next/no-location-assign-relative-destination -- an API route, not a page
+          window.location.href = "/api/discord/connect?returnTo=/home";
+          return;
+        }
         // FR5: both endpoints set the session cookie, so the user lands logged in
         router.replace("/home");
         return;
@@ -103,14 +122,23 @@ export default function LoginPage() {
             hint={mode === "signup" ? "At least 8 characters" : undefined}
           />
 
-          {/* FR1, FR34: more signup-only fields, including the email opt-in (unticked by default) */}
+          {/* FR1, FR34: more signup-only fields: the address (a pin on the map) and the notification opt-in (unticked by default) */}
           {mode === "signup" && (
             <>
-              <Field label="Phone" name="phone" type="tel" required placeholder="+57 300 123 4567" autoComplete="tel" />
-              <Field label="Delivery address" name="address" required maxLength={255} autoComplete="street-address" />
+              <Field label="Phone" name="phone" type="tel" required placeholder="+573001234567" autoComplete="tel" />
+              <AddressPin
+                point={pin}
+                onChange={(p, guessed) => {
+                  setPin(p);
+                  setPinGuessed(guessed);
+                }}
+              />
               <label className="flex items-start gap-3 pt-1">
-                <input type="checkbox" name="emailOptIn" className="mt-1 size-4 accent-leaf" />
-                <span className="text-ink">Email me updates about my orders</span>
+                <input type="checkbox" name="notifyOptIn" className="mt-1 size-4 accent-leaf" />
+                <span className="text-ink">
+                  Send me order updates on Discord
+                  <span className="block text-sm text-ink/70">You&apos;ll connect your Discord account next.</span>
+                </span>
               </label>
             </>
           )}
@@ -134,23 +162,5 @@ export default function LoginPage() {
         </form>
       </div>
     </main>
-  );
-}
-
-// A labeled text input, used by every field of the form
-function Field({
-  label,
-  hint,
-  ...props
-}: { label: string; hint?: string } & InputHTMLAttributes<HTMLInputElement>) {
-  return (
-    <label className="block">
-      <span className="block text-sm font-medium text-ink">{label}</span>
-      <input
-        {...props}
-        className="mt-1 w-full rounded-lg border border-line bg-white px-3 py-2.5 text-ink outline-none focus-visible:border-leaf focus-visible:ring-4 focus-visible:ring-mango/50"
-      />
-      {hint && <span className="mt-1 block text-sm text-ink/70">{hint}</span>}
-    </label>
   );
 }

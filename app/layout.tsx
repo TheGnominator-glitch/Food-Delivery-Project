@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { Bricolage_Grotesque } from "next/font/google";
 import "./globals.css";
 import { CartLink } from "@/components/CartLink";
+import { OrderBanner } from "@/components/OrderBanner";
 
 // Placeholder typeface; the final look is decided in the design phase
 const brand = Bricolage_Grotesque({
@@ -27,6 +28,8 @@ export default function RootLayout({
         {/* FR16: the cart link, on every page except Account (it hides itself) */}
         <CartLink />
         {children}
+        {/* FR31: the active-order banner, on every page except Account (it hides itself) */}
+        <OrderBanner />
       </body>
     </html>
   );

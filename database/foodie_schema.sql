@@ -8,14 +8,23 @@ CREATE TABLE users (
     -- NFR3: only the bcrypt hash is stored
     password_hash VARCHAR2(255) NOT NULL,
     phone VARCHAR2(20) NOT NULL,
-    address VARCHAR2(255) NOT NULL,
     -- FR19, FR21: the credit balance, starting at 0
     credit_balance NUMBER(10,2) DEFAULT 0 NOT NULL,
-    -- FR34, FR36: email notification consent (0 or 1)
-    email_opt_in NUMBER(1) DEFAULT 0 NOT NULL CHECK (email_opt_in IN (0,1)),
+    -- FR34, FR36: consent to Discord notifications (0 or 1); renamed from email_opt_in (schema change 005)
+    notify_opt_in NUMBER(1) DEFAULT 0 NOT NULL CHECK (notify_opt_in IN (0,1)),
+    -- FR34: the linked Discord account, set by "Connect Discord" (schema change 005)
+    discord_user_id VARCHAR2(20),
+    discord_username VARCHAR2(100),
+    -- FR1, FR6, FR28: the address, as a pin on the map (schema changes 006, 007); empty only for older accounts
+    address_lat NUMBER(9,6),
+    address_lng NUMBER(9,6),
     created_at DATE DEFAULT SYSDATE NOT NULL,
     -- FR19, FR20: a balance can never go negative (schema change 003)
-    CONSTRAINT users_credit_balance_check CHECK (credit_balance >= 0)
+    CONSTRAINT users_credit_balance_check CHECK (credit_balance >= 0),
+    -- FR1, FR28: the address point is either unset or a real coordinate pair (schema change 006)
+    CONSTRAINT users_address_point_check CHECK (
+        (address_lat IS NULL AND address_lng IS NULL)
+        OR (address_lat BETWEEN -90 AND 90 AND address_lng BETWEEN -180 AND 180))
 );
 
 -- FR10: restaurant categories
@@ -114,8 +123,6 @@ CREATE TABLE orders (
     subtotal NUMBER(10,2) NOT NULL,
     delivery_cost NUMBER(10,2) NOT NULL,
     total NUMBER(10,2) NOT NULL,
-    -- A copy of the address at checkout, so later profile edits do not change past orders
-    delivery_address VARCHAR2(255) NOT NULL,
     -- FR29, FR30: the driver position, set once a driver is assigned
     driver_lat NUMBER(9,6),
     driver_lng NUMBER(9,6),
@@ -183,17 +190,22 @@ CREATE TABLE credit_transaction (
     FOREIGN KEY (order_id) REFERENCES orders(id)
 );
 
--- FR4, FR24, FR27, NFR8: queued email notifications, retried up to 3 times
+-- FR4, FR24, FR27, NFR8: queued Discord notifications, retried up to 3 times
 CREATE TABLE notification_queue (
     id NUMBER GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
     user_id VARCHAR2(20) NOT NULL,
     message_type VARCHAR2(50) NOT NULL,
-    status VARCHAR2(20) DEFAULT 'pending' NOT NULL CHECK (status IN ('pending','sent','failed')),
+    status VARCHAR2(20) DEFAULT 'pending' NOT NULL,
     retry_count NUMBER DEFAULT 0 NOT NULL,
     created_at DATE DEFAULT SYSDATE NOT NULL,
     sent_at DATE,
     -- FR24, FR27: the order a notification is about, if any (schema change 004)
     order_id NUMBER,
+    -- NFR8: when the last attempt was, and why it failed (schema change 005)
+    last_attempt_at DATE,
+    last_error VARCHAR2(400),
+    -- NFR8, NFR9: 'cancelled' when the user opted out before sending (schema change 005)
+    CONSTRAINT notification_queue_status_check CHECK (status IN ('pending','sent','failed','cancelled')),
     FOREIGN KEY (user_id) REFERENCES users(id),
     FOREIGN KEY (order_id) REFERENCES orders(id)
 );

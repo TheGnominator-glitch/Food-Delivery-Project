@@ -5,8 +5,7 @@
 //   3. Start OracleServiceXE again
 // Each new module adds its exception paths here.
 
-// Makes this file a module, so its names do not clash with the other scripts
-export {};
+import { spawn } from "child_process";
 
 const BASE = "http://localhost:3000";
 const FAKE_TOKEN = "f".repeat(64);
@@ -102,6 +101,75 @@ async function main() {
   check("CP-CO-01", "POST /api/checkout: a database step throws -> 500",
     await call("POST", "/api/checkout", { token: FAKE_TOKEN, body: { lat: 4.809243, lng: -75.760298, expectedTotal: 10 } }),
     "Something went wrong placing your order");
+
+  // FR30, FR31: order tracking, path 1 of each handler (with a cookie, so the session lookup reaches the database)
+  check("CP-OA-1", "GET /api/orders/active: a database step throws -> 500",
+    await call("GET", "/api/orders/active", { token: FAKE_TOKEN }),
+    "Something went wrong checking your orders");
+  check("CP-OT-1", "GET /api/orders/tracking: a database step throws -> 500",
+    await call("GET", "/api/orders/tracking", { token: FAKE_TOKEN }),
+    "Something went wrong loading your order");
+
+  // FR6, FR32, FR33: account, path 1 of each handler (with a cookie, so the session lookup reaches the database)
+  check("CP-AC-01", "PATCH /api/me: a database step throws -> 500",
+    await call("PATCH", "/api/me", { token: FAKE_TOKEN, body: { name: "Outage Check" } }),
+    "Something went wrong saving your profile");
+  check("CP-HR-1", "GET /api/orders/history: a database step throws -> 500",
+    await call("GET", "/api/orders/history", { token: FAKE_TOKEN }),
+    "Something went wrong loading your past orders");
+  check("CP-HD-1", "GET /api/orders/history/[id]: a database step throws -> 500",
+    await call("GET", "/api/orders/history/1", { token: FAKE_TOKEN }),
+    "Something went wrong loading this order");
+
+  // FR34: Discord linking, path 1 of each handler
+  check("CP-DD-1", "DELETE /api/discord: a database step throws -> 500",
+    await call("DELETE", "/api/discord", { token: FAKE_TOKEN }), "Something went wrong disconnecting Discord");
+  for (const [id, path] of [["CP-CN-1", "/api/discord/connect"], ["CP-DC-1b", "/api/discord/callback?state=x&code=y"]]) {
+    const res = await fetch(BASE + path, { headers: { Cookie: `foodie_session=${FAKE_TOKEN}` }, redirect: "manual" });
+    const ok = (res.status === 307 || res.status === 302) && (res.headers.get("location") ?? "").includes("discord=error");
+    ok ? passed++ : failed++;
+    console.log(`${ok ? "\x1b[32mPASS\x1b[0m" : "\x1b[31mFAIL\x1b[0m"}  ${id.padEnd(9)} GET ${path.split("?")[0]}: a database step throws -> back with ?discord=error` +
+      (ok ? "" : `  [${res.status} ${res.headers.get("location")}]`));
+  }
+
+  // FR26: the timer process, path X(T): a tick that cannot reach Oracle is logged, and the timer keeps going.
+  // FR4, FR24, FR27: the sending round after it fails on its own and is logged separately. Dummy Discord
+  // settings make sure the round runs (it stops before the database without them); nothing reaches Discord.
+  const timer = await new Promise<{ code: number | null; out: string }>((resolve) => {
+    const child = spawn(process.execPath, ["--import", "tsx", "worker/timer.ts"], {
+      env: {
+        ...process.env,
+        DISCORD_API_URL: "http://127.0.0.1:9", DISCORD_CLIENT_ID: "x", DISCORD_CLIENT_SECRET: "x",
+        DISCORD_BOT_TOKEN: "x", DISCORD_GUILD_ID: "1", DISCORD_REDIRECT_URI: "http://localhost:3000/api/discord/callback",
+      },
+    });
+    let out = "";
+    let stopped = false;
+    const feed = (chunk: Buffer) => {
+      out += chunk.toString();
+      if (!stopped && out.includes("notifications failed")) {
+        stopped = true;
+        child.kill("SIGINT");
+      }
+    };
+    child.stdout.on("data", feed);
+    child.stderr.on("data", feed);
+    const guard = setTimeout(() => child.kill("SIGKILL"), 60000);
+    child.on("exit", (code) => {
+      clearTimeout(guard);
+      resolve({ code, out });
+    });
+  });
+  const timerOk = timer.out.includes("tick failed") && timer.code === 0;
+  timerOk ? passed++ : failed++;
+  console.log(`${timerOk ? "\x1b[32mPASS\x1b[0m" : "\x1b[31mFAIL\x1b[0m"}  ${"CP-TM-5".padEnd(9)} ` +
+    `worker/timer.ts: a tick cannot reach Oracle -> "tick failed" is logged and Ctrl+C still stops it cleanly` +
+    (timerOk ? "" : `  [exit ${timer.code}: ${timer.out.trim().slice(-200)}]`));
+  const notifyOk = timer.out.includes("notifications failed") && timer.out.indexOf("tick failed") < timer.out.indexOf("notifications failed");
+  notifyOk ? passed++ : failed++;
+  console.log(`${notifyOk ? "\x1b[32mPASS\x1b[0m" : "\x1b[31mFAIL\x1b[0m"}  ${"CP-RN-0".padEnd(9)} ` +
+    `worker/timer.ts: the sending round cannot reach Oracle -> "notifications failed" is logged after the tick's own error` +
+    (notifyOk ? "" : `  [${timer.out.trim().slice(-200)}]`));
 
   console.log(`\n${passed} passed, ${failed} failed, ${passed + failed} total`);
 }

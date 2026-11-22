@@ -47,6 +47,7 @@ async function main() {
   });
 
   const cleanup = async () => {
+    await db.execute("DELETE FROM notification_queue WHERE user_id LIKE 'TST%'"); // FR4: signup and login confirmations
     await db.execute("DELETE FROM sessions WHERE user_id LIKE 'TST%'");
     await db.execute("DELETE FROM users WHERE id LIKE 'TST%'");
     await db.commit();
@@ -61,8 +62,8 @@ async function main() {
       email: `tst${rand().toLowerCase()}@blackbox.test`,
       password: "Passw0rd!x",
       phone: "+573001234567",
-      address: "Calle 14 #8-32, Pereira",
-      emailOptIn: false,
+      addressLat: 4.8133, addressLng: -75.6961,
+      notifyOptIn: false,
     };
     const res = await call("POST", "/api/signup", { body: account });
     const token = tokenOf(res.cookie);

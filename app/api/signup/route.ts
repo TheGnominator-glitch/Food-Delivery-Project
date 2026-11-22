@@ -2,18 +2,16 @@ import { NextRequest, NextResponse } from "next/server";
 import bcrypt from "bcrypt";
 import { emailExists, idExists, createUser } from "@/lib/userRepository";
 import { checkRateLimit, getClientIp } from "@/lib/rateLimit";
+import { queueAccountMessage } from "@/lib/notificationRepository";
 import { createSession, SESSION_COOKIE, sessionCookieOptions } from "@/lib/session";
-
-// NFR5: accepted email and phone formats
-const EMAIL_REGEX = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
-const PHONE_REGEX = /^\+?[0-9]{7,15}$/;
+import { isLatitude, isLongitude, toStoredPrecision } from "@/lib/geo";
+// NFR5 formats and the column lengths, shared with profile editing (FR6)
+import { EMAIL_REGEX, PHONE_REGEX, MAX_LENGTH as MAX, isBlank } from "@/lib/accountRules";
 
 // NFR4: at most 5 signup attempts per IP per hour
 const SIGNUP_LIMIT = 5;
 const SIGNUP_WINDOW_MS = 60 * 60 * 1000;
 
-// Maximum field lengths, taken from the users table columns
-const MAX = { id: 20, name: 120, email: 120, address: 255 };
 
 // FR1: POST /api/signup creates an account
 export async function POST(request: NextRequest) {
@@ -50,10 +48,10 @@ export async function POST(request: NextRequest) {
       );
     }
 
-    const { id, name, email, password, phone, address, emailOptIn } = body;
+    const { id, name, email, password, phone, addressLat, addressLng, notifyOptIn } = body;
 
-    // FR1: every field is required
-    if (!id || !name || !email || !password || !phone || !address) {
+    // FR1: every field is required; a name made only of spaces counts as missing
+    if (!id || !name || !email || !password || !phone || isBlank(name)) {
       return NextResponse.json(
         { error: "All fields are required" },
         { status: 400 }
@@ -64,8 +62,7 @@ export async function POST(request: NextRequest) {
     if (
       String(id).length > MAX.id ||
       String(name).length > MAX.name ||
-      String(email).length > MAX.email ||
-      String(address).length > MAX.address
+      String(email).length > MAX.email
     ) {
       return NextResponse.json(
         { error: "One or more fields are too long" },
@@ -102,9 +99,17 @@ export async function POST(request: NextRequest) {
     }
 
     // FR34: consent must be an explicit true or false, never guessed from other values
-    if (emailOptIn !== undefined && typeof emailOptIn !== "boolean") {
+    if (notifyOptIn !== undefined && typeof notifyOptIn !== "boolean") {
       return NextResponse.json(
-        { error: "emailOptIn must be true or false" },
+        { error: "notifyOptIn must be true or false" },
+        { status: 400 }
+      );
+    }
+
+    // FR1, FR28: the address is a pin on the map (schema change 007), and Checkout starts there
+    if (!isLatitude(addressLat) || !isLongitude(addressLng)) {
+      return NextResponse.json(
+        { error: "Choose where your address is on the map" },
         { status: 400 }
       );
     }
@@ -136,9 +141,12 @@ export async function POST(request: NextRequest) {
       email: normalizedEmail,
       passwordHash,
       phone,
-      address,
-      emailOptIn: emailOptIn === true,
+      addressPoint: toStoredPrecision({ lat: addressLat, lng: addressLng }),
+      notifyOptIn: notifyOptIn === true,
     });
+
+    // FR4, NFR9: queue the welcome message (only queued if they opted in); a failure here never blocks signup
+    await queueAccountMessage(id, "signup").catch((err) => console.error("Could not queue the signup message:", err));
 
     // FR5: a successful signup also logs the user in via the session cookie
     const token = await createSession(id);

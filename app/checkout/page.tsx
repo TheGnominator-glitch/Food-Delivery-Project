@@ -26,7 +26,6 @@ interface Quote {
   estimateMinutes: number;
   total: number;
   creditBalance: number;
-  deliveryAddress: string;
   hasActiveOrder: boolean;
 }
 
@@ -38,35 +37,66 @@ export default function CheckoutPage() {
   // FR5: requires a logged-in user
   const user = useRequireUser();
   const router = useRouter();
-  const [point, setPoint] = useState<Point | null>(null);
+  // FR28: where the pin is. It starts at the saved address pin (FR1, schema change 006); accounts without one
+  // start at the browser's location instead. Dragging, or the two buttons, choose another point for this order.
+  const savedPin: Point | null =
+    user && user.addressLat !== null && user.addressLng !== null ? { lat: user.addressLat, lng: user.addressLng } : null;
+  const [chosen, setChosen] = useState<Point | null>(null);
+  const [devicePoint, setDevicePoint] = useState<Point | null>(null);
+  const point = chosen ?? savedPin ?? devicePoint;
   const [located, setLocated] = useState(true);
+  const [locating, setLocating] = useState(false);
   const [quote, setQuote] = useState<Quote | null>(null);
   const [reload, setReload] = useState(0);
   const [paying, setPaying] = useState(false);
   const [error, setError] = useState("");
 
-  // FR28: the pin starts at the browser's location, or at the city center if there is none
+  // FR28: without a saved address pin, start at the browser's location, or at the city center if there is none
+  const hasSavedPin = savedPin !== null;
   useEffect(() => {
+    if (!user || hasSavedPin) return;
     const fallback = () => {
       setLocated(false);
-      setPoint(DEFAULT_DELIVERY_POINT);
+      setDevicePoint(DEFAULT_DELIVERY_POINT);
     };
     if (!("geolocation" in navigator)) {
       setTimeout(fallback, 0);
       return;
     }
     navigator.geolocation.getCurrentPosition(
-      (pos) => setPoint({ lat: pos.coords.latitude, lng: pos.coords.longitude }),
+      (pos) => setDevicePoint({ lat: pos.coords.latitude, lng: pos.coords.longitude }),
       fallback,
       { enableHighAccuracy: true, timeout: 10000 }
     );
-  }, []);
+  }, [user, hasSavedPin]);
+
+  // FR28: "Use my current location", for an order going somewhere other than the saved address
+  function goToCurrentLocation() {
+    if (!("geolocation" in navigator)) {
+      setError("Your browser cannot share its location. Move the pin instead.");
+      return;
+    }
+    setLocating(true);
+    navigator.geolocation.getCurrentPosition(
+      (pos) => {
+        setLocating(false);
+        setChosen({ lat: pos.coords.latitude, lng: pos.coords.longitude });
+      },
+      () => {
+        setLocating(false);
+        setError("We could not get your location. Move the pin instead.");
+      },
+      { enableHighAccuracy: true, timeout: 10000 }
+    );
+  }
 
   // FR18, FR19: recalculate on load and whenever the pin moves; outdated requests are cancelled
+  const lat = point?.lat;
+  const lng = point?.lng;
   useEffect(() => {
-    if (!point) return;
+    if (lat === undefined || lng === undefined) return;
     const controller = new AbortController();
-    const query = new URLSearchParams({ lat: String(point.lat), lng: String(point.lng) });
+    const query = new URLSearchParams({ lat: String(lat), lng: String(lng) });
     fetch(`/api/checkout?${query}`, { signal: controller.signal })
       .then(async (res) => {
         const data = await res.json().catch(() => ({}));
@@ -77,7 +107,7 @@ export default function CheckoutPage() {
         if (err.name !== "AbortError") setError("Could not load checkout. Try again.");
       });
     return () => controller.abort();
-  }, [point, reload]);
+  }, [lat, lng, reload]);
 
   // FR20, FR23: Confirm and pay
   async function confirmAndPay() {
@@ -157,14 +187,34 @@ export default function CheckoutPage() {
             <section className="mt-6">
               <h2 className="text-lg font-semibold text-ink">Delivery point</h2>
               <p className="mt-1 text-sm text-ink/70">
-                {located
-                  ? "Drag the pin, or tap the map, to set exactly where to deliver."
-                  : "We could not get your location. Move the pin to where we should deliver."}
+                {hasSavedPin
+                  ? "The pin starts at your saved address. Move it to deliver somewhere else, for this order only."
+                  : located
+                    ? "Drag the pin, or tap the map, to set exactly where to deliver. Save your address on the map in Account to start there next time."
+                    : "We could not get your location. Move the pin to where we should deliver."}
               </p>
               <div className="mt-3">
-                <DeliveryMap point={point} onChange={setPoint} />
+                <DeliveryMap point={point} onChange={setChosen} />
               </div>
-              <p className="mt-2 text-sm text-ink/70">Address: {quote.deliveryAddress}</p>
+              <div className="mt-2 flex flex-wrap gap-2">
+                {savedPin && (
+                  <button
+                    type="button"
+                    onClick={() => setChosen(savedPin)}
+                    className="rounded-lg border border-line px-3 py-1.5 text-sm font-medium text-ink outline-none hover:bg-mist focus-visible:ring-4 focus-visible:ring-mango/50"
+                  >
+                    My address
+                  </button>
+                )}
+                <button
+                  type="button"
+                  onClick={goToCurrentLocation}
+                  disabled={locating}
+                  className="rounded-lg border border-line px-3 py-1.5 text-sm font-medium text-ink outline-none hover:bg-mist focus-visible:ring-4 focus-visible:ring-mango/50 disabled:opacity-60"
+                >
+                  {locating ? "Finding you…" : "Use my current location"}
+                </button>
+              </div>
             </section>
 
             {/* FR15, FR23: every item, from every restaurant */}
