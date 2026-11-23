@@ -29,6 +29,7 @@ export async function GET(request: NextRequest) {
     );
   }
 }
+
 const badRequest = (error: string) => NextResponse.json({ error }, { status: 400 });
 const EMAIL_TAKEN = "An account with this email already exists";
 

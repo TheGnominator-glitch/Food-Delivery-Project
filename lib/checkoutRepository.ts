@@ -1,6 +1,7 @@
 import oracledb, { type Connection } from "oracledb";
-import { getConnection } from "./db";
+import { withConnection } from "./db";
 import { planDelivery, type Point, type Stop } from "./geo";
+import { priceLine } from "./pricing";
 
 // FR18, FR23: one cart line as checkout prices it, from the current menu
 export interface CheckoutLine {
@@ -99,10 +100,7 @@ async function loadCart(connection: Connection, userId: string, lock: boolean) {
 
   // FR18: prices are always calculated here, never taken from the browser
   const items = [...lines.values()];
-  for (const line of items) {
-    line.unitPrice = line.basePrice + line.extras.reduce((sum, e) => sum + e.price, 0);
-    line.lineTotal = line.unitPrice * line.quantity;
-  }
+  for (const line of items) Object.assign(line, priceLine(line.basePrice, line.extras, line.quantity));
   return { items, restaurants: [...restaurants.values()] };
 }
 
@@ -124,8 +122,7 @@ async function hasActiveOrder(connection: Connection, userId: string): Promise<b
 
 // FR18, FR19: what the Checkout page shows for a delivery point; nothing is saved
 export async function getCheckoutQuote(userId: string, point: Point): Promise<CheckoutQuote> {
-  const connection = await getConnection();
-  try {
+  return withConnection(async (connection) => {
     const userResult = await connection.execute(
       `SELECT credit_balance FROM users WHERE id = :userId`,
       { userId }
@@ -144,17 +141,14 @@ export async function getCheckoutQuote(userId: string, point: Point): Promise<Ch
       creditBalance: Number(creditBalance),
       hasActiveOrder: await hasActiveOrder(connection, userId),
     };
-  } finally {
-    await connection.close();
-  }
+  });
 }
 
 // FR20, FR23-FR25: Confirm and pay. In one transaction: create the order (Placed) with its items,
 // deduct the credits, log a 'spend' transaction, queue a notification if the user opted in, and
 // empty the cart. Either all of it is saved or none of it is.
 export async function placeOrder(userId: string, point: Point, expectedTotal: number): Promise<PlaceOrderResult> {
-  const connection = await getConnection();
-  try {
+  return withConnection(async (connection) => {
     // Locking the user's row makes two simultaneous checkouts by the same user run one after the other
     const userResult = await connection.execute(
       `SELECT credit_balance, notify_opt_in FROM users WHERE id = :userId FOR UPDATE`,
@@ -238,7 +232,5 @@ export async function placeOrder(userId: string, point: Point, expectedTotal: nu
 
     await connection.commit();
     return { outcome: "placed", orderId, total, creditBalance: creditBalance - total };
-  } finally {
-    await connection.close(); // closing without commit rolls back any partial change
-  }
+  });
 }

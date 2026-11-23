@@ -1,4 +1,3 @@
-
 // Limits shared by the pages and the API, so the two can never disagree
 // FR14: the quantity of a single item, from 1 to 20
 export const MIN_ITEM_QUANTITY = 1;

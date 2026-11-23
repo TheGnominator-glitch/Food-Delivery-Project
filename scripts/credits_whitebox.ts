@@ -1,6 +1,6 @@
 // FR20-FR22, FR25: white-box tests for credits, one test per basis path of each graph:
 // POST /api/credits/purchase (V(G) = 12), passesLuhn (4), parseExpiry (3) and safeReturnTo (2),
-// plus MC/DC for the amount rule (D5) and for safeReturnTo's compound check. Graph: diagrams/cfg/credits_cfg.png
+// plus MC/DC for the amount rule (D5) and for safeReturnTo's compound check. Graph: "diagrams/cfg/credits.png"
 // Paths that need the database to fail are checked by scripts/outage_check.ts.
 // Needs the dev server running. Run: npx tsx scripts/credits_whitebox.ts
 
@@ -28,7 +28,8 @@ const LAST_MONTH = mmyy(new Date(today.getFullYear(), today.getMonth() - 1, 1));
 const FUTURE = mmyy(new Date(today.getFullYear() + 2, 11, 1));
 
 function check(id: string, path: string, ok: boolean, detail = "") {
-  ok ? passed++ : failed++;
+  if (ok) passed++;
+  else failed++;
   const tag = ok ? "\x1b[32mPASS\x1b[0m" : "\x1b[31mFAIL\x1b[0m";
   console.log(`${tag}  ${id.padEnd(11)} ${path}${ok ? "" : `  [${detail}]`}`);
 }

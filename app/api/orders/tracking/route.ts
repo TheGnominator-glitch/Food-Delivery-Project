@@ -3,7 +3,7 @@ import { SESSION_COOKIE, getSessionUserId } from "@/lib/session";
 import { getTrackingOrder } from "@/lib/trackingRepository";
 import { simulationSpeed } from "@/lib/orderTimer";
 import { etaMinutes } from "@/lib/simulation";
-import { isId } from "@/lib/validation";
+import { parseId } from "@/lib/validation";
 
 // FR30, NFR2: GET /api/orders/tracking?orderId=&route=1
 // Without orderId: the user's active order (or null). With orderId: that order of theirs, at any status,
@@ -17,8 +17,8 @@ export async function GET(request: NextRequest) {
 
     const params = request.nextUrl.searchParams;
     const orderParam = params.get("orderId");
-    const orderId = orderParam === null ? null : Number(orderParam);
-    if (orderId !== null && !isId(orderId)) {
+    const orderId = orderParam === null ? null : parseId(orderParam);
+    if (orderParam !== null && orderId === null) {
       return NextResponse.json({ error: "orderId must be an order id" }, { status: 400 });
     }
 

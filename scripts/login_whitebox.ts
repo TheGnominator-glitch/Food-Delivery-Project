@@ -52,7 +52,8 @@ async function post(path: string, body: unknown, opts: { ip?: string; raw?: stri
 // A path is confirmed by status and message, plus any extra condition the path guarantees
 function check(id: string, path: string, reply: Reply, status: number, message: string, extra = true) {
   const ok = reply.status === status && reply.message === message && extra;
-  ok ? passed++ : failed++;
+  if (ok) passed++;
+  else failed++;
   const tag = ok ? "\x1b[32mPASS\x1b[0m" : "\x1b[31mFAIL\x1b[0m";
   const detail = ok ? "" : `  [expected ${status} "${message}", got ${reply.status} "${reply.message}"]`;
   console.log(`${tag}  ${id.padEnd(11)} ${path}${detail}`);

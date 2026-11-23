@@ -18,6 +18,7 @@ const globalForRateLimit = globalThis as unknown as {
 if (!globalForRateLimit.rateLimitStore) {
   globalForRateLimit.rateLimitStore = new Map();
 }
+
 const store = globalForRateLimit.rateLimitStore;
 
 // Every 10 minutes, forget IPs with no recent attempts so memory does not grow forever

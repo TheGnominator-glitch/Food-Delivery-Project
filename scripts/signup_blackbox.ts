@@ -47,7 +47,8 @@ async function post(body: unknown, opts: { ip?: string; raw?: string } = {}) {
 // Compares the expected and actual results and prints PASS or FAIL
 function check(id: string, description: string, expected: string, actual: string) {
   const ok = expected === actual;
-  ok ? passed++ : failed++;
+  if (ok) passed++;
+  else failed++;
   const tag = ok ? "\x1b[32mPASS\x1b[0m" : "\x1b[31mFAIL\x1b[0m";
   console.log(`${tag}  ${id.padEnd(6)} ${description}${ok ? "" : `  [expected ${expected}, got ${actual}]`}`);
 }
@@ -102,7 +103,7 @@ async function main() {
     console.log("\n3. Decision table (signup rules)");
 
     const dup = validBody();
-    await post(dup); 
+    await post(dup);
 
     await expectStatus("D1", "fields missing -> 400", { id: "TST" + rand() }, 400);
     await expectStatus("D2", "format invalid -> 400", validBody({ email: "bad" }), 400);

@@ -4,11 +4,9 @@ import { useEffect, useRef } from "react";
 import type { LayerGroup, Map as LeafletMap, Marker, Polyline } from "leaflet";
 import "leaflet/dist/leaflet.css";
 import type { Point, Stop } from "@/lib/geo";
+import { PIN_HTML, addOsmTiles } from "@/components/mapLayers";
 
 // Marker looks (placeholder): drawn shapes, so no marker image files are needed
-const PIN_HTML =
-  '<div style="width:24px;height:24px;border-radius:50% 50% 50% 0;background:#1f5130;' +
-  'border:3px solid #fff;transform:rotate(-45deg);box-shadow:0 1px 4px rgba(0,0,0,.4)"></div>';
 const RESTAURANT_HTML =
   '<div style="width:18px;height:18px;border-radius:4px;background:#f2b134;border:3px solid #fff;' +
   'box-shadow:0 1px 4px rgba(0,0,0,.4)"></div>';
@@ -70,11 +68,7 @@ export function TrackingMap(props: TrackingMapProps) {
       if (cancelled || !containerRef.current || mapRef.current) return;
       const { restaurants, deliveryPoint } = latest.current;
       const map = L.map(containerRef.current);
-      // Map tiles from OpenStreetMap, which requires this credit on the map
-      L.tileLayer("https://tile.openstreetmap.org/{z}/{x}/{y}.png", {
-        maxZoom: 19,
-        attribution: "&copy; OpenStreetMap contributors",
-      }).addTo(map);
+      addOsmTiles(L, map);
       const pin = L.divIcon({ className: "", html: PIN_HTML, iconSize: [24, 24], iconAnchor: [12, 24] });
       const shop = L.divIcon({ className: "", html: RESTAURANT_HTML, iconSize: [18, 18], iconAnchor: [9, 9] });
       fixed = L.layerGroup([

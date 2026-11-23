@@ -7,6 +7,8 @@ import { TrackingMap } from "@/components/TrackingMap";
 import { OrderHistory } from "@/components/OrderHistory";
 import { ORDER_STATUSES, TRACKING_POLL_MS, type OrderStatus } from "@/lib/constants";
 import type { Point, Stop } from "@/lib/geo";
+import { LoadingScreen } from "@/components/LoadingScreen";
+import { formatCredits } from "@/lib/format";
 
 // FR30: the order, as returned by /api/orders/tracking
 interface Tracking {
@@ -21,9 +23,6 @@ interface Tracking {
   restaurants: Stop[];
   items: { name: string; quantity: number; customizations: string[]; extras: string[] }[];
 }
-
-// Prices are in credits: "1 credit", "2 credits"
-const credits = (n: number) => `${n} ${n === 1 ? "credit" : "credits"}`;
 
 // FR30: what the ETA line says for each status
 function etaText(order: Tracking): string {
@@ -72,11 +71,7 @@ export default function OrdersPage() {
   }, [orderId, delivered, needsRoute]);
 
   if (!user || (order === undefined && !error)) {
-    return (
-      <main className="grid min-h-dvh place-items-center">
-        <p className="text-ink/70">Loading…</p>
-      </main>
-    );
+    return <LoadingScreen />;
   }
 
   const step = order ? ORDER_STATUSES.indexOf(order.status) : -1;
@@ -155,14 +150,15 @@ export default function OrdersPage() {
             </ul>
             <p className="mt-4 flex justify-between font-semibold text-ink">
               <span>Total paid</span>
-              <span>{credits(order.total)}</span>
+              <span>{formatCredits(order.total)}</span>
             </p>
           </>
         )}
 
-        {/* FR32, FR33 (system flow line 14: "fetches order history and current active order"): the same history as Account */}
+        {/* FR32, FR33 (system flow line 14: "fetches order history and current active order"): the same history as
+            Account. The key reloads it the moment the order being followed is delivered, so it appears there at once. */}
         <h2 className="mt-10 text-xl font-bold text-ink">Past orders</h2>
-        <OrderHistory />
+        <OrderHistory key={delivered ? "after-delivery" : "before-delivery"} />
       </div>
     </main>
   );

@@ -1,7 +1,7 @@
 -- Foodie database schema: creates all 18 tables. Run once, in order, as the app's Oracle user.
 -- FR1, FR3: user accounts; the national ID (cedula) is the primary key
 CREATE TABLE users (
-    id VARCHAR2(20) PRIMARY KEY,          
+    id VARCHAR2(20) PRIMARY KEY,
     name VARCHAR2(120) NOT NULL,
     -- FR2: one account per email
     email VARCHAR2(120) NOT NULL UNIQUE,
@@ -182,7 +182,7 @@ CREATE TABLE credit_transaction (
     amount NUMBER(10,2) NOT NULL,
     transaction_type VARCHAR2(20) NOT NULL CHECK (transaction_type IN ('purchase','spend')),
     -- Only set for spend transactions
-    order_id NUMBER,                                    
+    order_id NUMBER,
     transaction_date DATE DEFAULT SYSDATE NOT NULL,
     -- FR25: always a positive amount; transaction_type says the direction (schema change 003)
     CONSTRAINT credit_transaction_amount_check CHECK (amount > 0),

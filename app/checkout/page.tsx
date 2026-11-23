@@ -7,6 +7,8 @@ import { useRequireUser } from "@/hooks/useRequireUser";
 import { DeliveryMap } from "@/components/DeliveryMap";
 import { CART_CHANGED_EVENT, DEFAULT_DELIVERY_POINT } from "@/lib/constants";
 import type { Point } from "@/lib/geo";
+import { LoadingScreen } from "@/components/LoadingScreen";
+import { formatCredits } from "@/lib/format";
 
 // FR18, FR19: the Checkout page's figures, as returned by /api/checkout
 interface Line {
@@ -29,9 +31,6 @@ interface Quote {
   hasActiveOrder: boolean;
 }
 
-// Prices are in credits: "1 credit", "2 credits"
-const credits = (n: number) => `${n} ${n === 1 ? "credit" : "credits"}`;
-
 // Checkout page (placeholder look): FR18-FR20, FR23
 export default function CheckoutPage() {
   // FR5: requires a logged-in user
@@ -49,6 +48,9 @@ export default function CheckoutPage() {
   const [quote, setQuote] = useState<Quote | null>(null);
   const [reload, setReload] = useState(0);
   const [paying, setPaying] = useState(false);
+  // Two kinds of message: loading the figures failed (cleared by the next successful load), and what the
+  // user's last action led to (a changed price, a location that could not be found), kept until they act again
+  const [quoteError, setQuoteError] = useState("");
   const [error, setError] = useState("");
 
   // FR28: without a saved address pin, start at the browser's location, or at the city center if there is none
@@ -70,6 +72,12 @@ export default function CheckoutPage() {
     );
   }, [user, hasSavedPin]);
 
+  // FR28: a new delivery point for this order, from the map or the buttons; it answers the last message
+  function choosePoint(p: Point) {
+    setChosen(p);
+    setError("");
+  }
+
   // FR28: "Use my current location", for an order going somewhere other than the saved address
   function goToCurrentLocation() {
     if (!("geolocation" in navigator)) {
@@ -80,7 +88,7 @@ export default function CheckoutPage() {
     navigator.geolocation.getCurrentPosition(
       (pos) => {
         setLocating(false);
-        setChosen({ lat: pos.coords.latitude, lng: pos.coords.longitude });
+        choosePoint({ lat: pos.coords.latitude, lng: pos.coords.longitude });
       },
       () => {
         setLocating(false);
@@ -102,9 +110,10 @@ export default function CheckoutPage() {
         const data = await res.json().catch(() => ({}));
         if (!res.ok) throw new Error(data.error);
         setQuote(data);
+        setQuoteError("");
       })
       .catch((err) => {
-        if (err.name !== "AbortError") setError("Could not load checkout. Try again.");
+        if (err.name !== "AbortError") setQuoteError("Could not load checkout. Try again.");
       });
     return () => controller.abort();
   }, [lat, lng, reload]);
@@ -140,12 +149,8 @@ export default function CheckoutPage() {
     setPaying(false);
   }
 
-  if (!user || !point || (!quote && !error)) {
-    return (
-      <main className="grid min-h-dvh place-items-center">
-        <p className="text-ink/70">Loading…</p>
-      </main>
-    );
+  if (!user || !point || (!quote && !quoteError && !error)) {
+    return <LoadingScreen />;
   }
 
   return (
@@ -156,9 +161,9 @@ export default function CheckoutPage() {
         </Link>
         <h1 className="mt-6 text-3xl font-bold text-ink">Checkout</h1>
 
-        {error && (
+        {(quoteError || error) && (
           <p role="alert" className="mt-4 text-danger">
-            {error}
+            {quoteError || error}
           </p>
         )}
 
@@ -194,13 +199,13 @@ export default function CheckoutPage() {
                     : "We could not get your location. Move the pin to where we should deliver."}
               </p>
               <div className="mt-3">
-                <DeliveryMap point={point} onChange={setChosen} />
+                <DeliveryMap point={point} onChange={choosePoint} />
               </div>
               <div className="mt-2 flex flex-wrap gap-2">
                 {savedPin && (
                   <button
                     type="button"
-                    onClick={() => setChosen(savedPin)}
+                    onClick={() => choosePoint(savedPin)}
                     className="rounded-lg border border-line px-3 py-1.5 text-sm font-medium text-ink outline-none hover:bg-mist focus-visible:ring-4 focus-visible:ring-mango/50"
                   >
                     My address
@@ -226,7 +231,7 @@ export default function CheckoutPage() {
                       {line.quantity} × {line.name}
                       <span className="block text-sm text-ink/70">{line.restaurantName}</span>
                     </span>
-                    <span className="shrink-0 text-ink">{credits(line.lineTotal)}</span>
+                    <span className="shrink-0 text-ink">{formatCredits(line.lineTotal)}</span>
                   </div>
                   {(line.customizations.length > 0 || line.extras.length > 0) && (
                     <p className="text-sm text-ink/70">
@@ -239,11 +244,11 @@ export default function CheckoutPage() {
 
             {/* FR18, FR19: subtotal, delivery, estimate, total and balance */}
             <dl className="mt-6 space-y-2 text-ink">
-              <Row label="Subtotal" value={credits(quote.subtotal)} />
-              <Row label="Delivery" value={credits(quote.deliveryCost)} />
+              <Row label="Subtotal" value={formatCredits(quote.subtotal)} />
+              <Row label="Delivery" value={formatCredits(quote.deliveryCost)} />
               <Row label="Estimated delivery" value={`about ${quote.estimateMinutes} min`} />
-              <Row label="Total" value={credits(quote.total)} strong />
-              <Row label="Your balance" value={credits(quote.creditBalance)} />
+              <Row label="Total" value={formatCredits(quote.total)} strong />
+              <Row label="Your balance" value={formatCredits(quote.creditBalance)} />
             </dl>
             {quote.pickups.length > 1 && (
               <p className="mt-2 text-sm text-ink/70">
@@ -257,7 +262,7 @@ export default function CheckoutPage() {
               disabled={paying}
               className="mt-8 w-full rounded-lg bg-leaf py-3 font-semibold text-white outline-none hover:opacity-90 focus-visible:ring-4 focus-visible:ring-mango/50 disabled:opacity-60"
             >
-              {paying ? "Placing order…" : `Confirm and pay ${credits(quote.total)}`}
+              {paying ? "Placing order…" : `Confirm and pay ${formatCredits(quote.total)}`}
             </button>
           </>
         )}

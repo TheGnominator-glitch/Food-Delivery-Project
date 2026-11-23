@@ -12,7 +12,6 @@ import { EMAIL_REGEX, PHONE_REGEX, MAX_LENGTH as MAX, isBlank } from "@/lib/acco
 const SIGNUP_LIMIT = 5;
 const SIGNUP_WINDOW_MS = 60 * 60 * 1000;
 
-
 // FR1: POST /api/signup creates an account
 export async function POST(request: NextRequest) {
   try {

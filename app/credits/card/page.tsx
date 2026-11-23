@@ -5,26 +5,15 @@ import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
 import { useRequireUser } from "@/hooks/useRequireUser";
 import { safeReturnTo } from "@/lib/navigation";
-import { COP_PER_CREDIT, MAX_CREDIT_PURCHASE, MIN_CREDIT_PURCHASE, TEST_CARD_NUMBER } from "@/lib/constants";
-
-// Prices are in credits: "1 credit", "2 credits"
-const credits = (n: number) => `${n} ${n === 1 ? "credit" : "credits"}`;
-
-// FR21: the price in pesos, e.g. "25.000 COP"
-const cop = (n: number) => `${(n * COP_PER_CREDIT).toLocaleString("es-CO")} COP`;
-
-function Loading() {
-  return (
-    <main className="grid min-h-dvh place-items-center">
-      <p className="text-ink/70">Loading…</p>
-    </main>
-  );
-}
+import { TEST_CARD_NUMBER } from "@/lib/constants";
+import { isCreditAmount, parseWholeNumber } from "@/lib/validation";
+import { LoadingScreen } from "@/components/LoadingScreen";
+import { formatCop, formatCredits } from "@/lib/format";
 
 // Card Details page (placeholder look): FR21, FR22. Reading the URL needs a loading boundary in Next.js.
 export default function CardDetailsPage() {
   return (
-    <Suspense fallback={<Loading />}>
+    <Suspense fallback={<LoadingScreen />}>
       <CardDetails />
     </Suspense>
   );
@@ -38,12 +27,12 @@ function CardDetails() {
   // FR20: the origin to return to after paying
   const returnTo = safeReturnTo(params.get("returnTo"));
   // FR21: the amount carried forward from Buy Credits (the server checks it again)
-  const amount = Number(params.get("amount"));
-  const amountValid = Number.isInteger(amount) && amount >= MIN_CREDIT_PURCHASE && amount <= MAX_CREDIT_PURCHASE;
+  const amount = parseWholeNumber(params.get("amount")) ?? NaN;
+  const amountValid = isCreditAmount(amount);
   const [paying, setPaying] = useState(false);
   const [error, setError] = useState("");
 
-  if (!user) return <Loading />;
+  if (!user) return <LoadingScreen />;
 
   const changeAmount = `/credits?${new URLSearchParams({ returnTo })}`;
 
@@ -99,7 +88,7 @@ function CardDetails() {
         <h1 className="mt-6 text-3xl font-bold text-ink">Card details</h1>
         {/* FR21: the amount being purchased */}
         <p className="mt-2 font-semibold text-ink">
-          {credits(amount)} for {cop(amount)}
+          {formatCredits(amount)} for {formatCop(amount)}
         </p>
 
         {/* FR22: the simulated card; its details are checked, never stored */}
@@ -121,7 +110,7 @@ function CardDetails() {
             disabled={paying}
             className="w-full rounded-lg bg-leaf py-3 font-semibold text-white outline-none hover:opacity-90 focus-visible:ring-4 focus-visible:ring-mango/50 disabled:opacity-60"
           >
-            {paying ? "Paying…" : `Confirm purchase: ${cop(amount)}`}
+            {paying ? "Paying…" : `Confirm purchase: ${formatCop(amount)}`}
           </button>
         </form>
       </div>

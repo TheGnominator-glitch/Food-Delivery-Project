@@ -34,11 +34,11 @@ const ipPrefix = `10.${1 + Math.floor(Math.random() * 250)}.${1 + Math.floor(Mat
 let ipCounter = 0;
 const nextIp = () => `${ipPrefix}.${++ipCounter}`;
 const rand = () => Math.random().toString(36).slice(2, 10).toUpperCase();
-const sleep = (ms: number) => new Promise((resolve) => setTimeout(resolve, ms));
 const near = (a: Point | null | undefined, b: Point) => !!a && Math.abs(a.lat - b.lat) < 1e-6 && Math.abs(a.lng - b.lng) < 1e-6;
 
 function check(id: string, path: string, ok: boolean, detail = "") {
-  ok ? passed++ : failed++;
+  if (ok) passed++;
+  else failed++;
   const tag = ok ? "\x1b[32mPASS\x1b[0m" : "\x1b[31mFAIL\x1b[0m";
   console.log(`${tag}  ${id.padEnd(17)} ${path}${ok ? "" : `  [${detail}]`}`);
 }
@@ -395,7 +395,7 @@ async function main() {
     check("CP-LU-2", "listUnfinishedOrders D1(T): Placed -> driver null, no route",
       !!listed && listed.driver === null && listed.route === null && listed.routeStored === false, JSON.stringify(listed));
     const placedView = await getTrackingOrder(r.id, null);
-    check("CP-GT-3", "getTrackingOrder D1(F) D2(T) L1(T) L2(F) L3(F): a plain Placed order",
+    check("CP-GT-3", "getTrackingOrder D1(F) D2(T): a plain Placed order, with its item and restaurant",
       placedView?.status === "Placed" && placedView.driver === null && placedView.items.length === 1 &&
         placedView.items[0].customizations.length === 0 && placedView.items[0].extras.length === 0 &&
         placedView.restaurants.map((s) => s.name).join() === "Nori Sushi Bar" && near(placedView.deliveryPoint, PIN_3KM),
@@ -472,9 +472,10 @@ async function main() {
     const cView = await getTrackingOrder(c.id, null);
     const pizza = cView?.items.find((i) => i.name === margarita.name);
     const fries = cView?.items.find((i) => i.name === papas.name);
-    check("CP-GT-5", "getTrackingOrder L2(T): the customization is attached to its item", pizza?.customizations.join() === "Masa delgada");
-    check("CP-GT-6", "getTrackingOrder L3(T): the extra is attached to its item", fries?.extras.join() === "Queso extra");
-    note("CP-GT-7", "L1(F): an order with no items", "infeasible: checkout refuses an empty cart");
+    // The items come from loadOrderLines (its paths are in the account suite, CP-OL-1 to CP-OL-7); these two
+    // checks confirm getTrackingOrder keeps the choices and drops the prices, which the page does not show
+    check("GT-ITEMS-1", "getTrackingOrder: the customization stays attached to its item", pizza?.customizations.join() === "Masa delgada");
+    check("GT-ITEMS-2", "getTrackingOrder: the extra stays attached to its item, by name only", fries?.extras.join() === "Queso extra");
 
     // ---------------- saveProgress, called directly ----------------
     console.log("\nsaveProgress (V(G) = 5), with MC/DC for D2");

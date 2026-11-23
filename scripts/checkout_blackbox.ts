@@ -21,7 +21,8 @@ const nextIp = () => `${ipPrefix}.${++ipCounter}`;
 const rand = () => Math.random().toString(36).slice(2, 10).toUpperCase();
 
 function check(id: string, description: string, ok: boolean, detail = "") {
-  ok ? passed++ : failed++;
+  if (ok) passed++;
+  else failed++;
   const tag = ok ? "\x1b[32mPASS\x1b[0m" : "\x1b[31mFAIL\x1b[0m";
   console.log(`${tag}  ${id.padEnd(17)} ${description}${ok ? "" : `  [${detail}]`}`);
 }

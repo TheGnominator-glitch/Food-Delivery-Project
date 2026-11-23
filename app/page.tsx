@@ -2,6 +2,7 @@
 
 import { useEffect } from "react";
 import { useRouter } from "next/navigation";
+import { LoadingScreen } from "@/components/LoadingScreen";
 
 // Load page: the entry point of the app
 export default function LoadPage() {
@@ -14,9 +15,5 @@ export default function LoadPage() {
       .catch(() => router.replace("/login"));
   }, [router]);
 
-  return (
-    <main className="grid min-h-dvh place-items-center">
-      <p className="text-ink/70">Loading…</p>
-    </main>
-  );
+  return <LoadingScreen />;
 }

@@ -25,10 +25,10 @@ export default function RootLayout({
   return (
     <html lang="en">
       <body className={`${brand.variable} font-sans antialiased`}>
-        {/* FR16: the cart link, on every page except Account (it hides itself) */}
+        {/* FR16: the cart link; it hides itself when logged out, on the Cart page and on Account */}
         <CartLink />
         {children}
-        {/* FR31: the active-order banner, on every page except Account (it hides itself) */}
+        {/* FR31: the active-order banner; it hides itself when logged out, on the Tracking page and on Account */}
         <OrderBanner />
       </body>
     </html>

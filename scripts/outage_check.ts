@@ -33,7 +33,8 @@ async function call(method: string, path: string, opts: { body?: unknown; token?
 
 function check(id: string, path: string, reply: { status: number; message: string }, message: string) {
   const ok = reply.status === 500 && reply.message === message;
-  ok ? passed++ : failed++;
+  if (ok) passed++;
+  else failed++;
   const tag = ok ? "\x1b[32mPASS\x1b[0m" : "\x1b[31mFAIL\x1b[0m";
   const detail = ok ? "" : `  [expected 500, got ${reply.status} "${reply.message}". Is Oracle stopped?]`;
   console.log(`${tag}  ${id.padEnd(9)} ${path}${detail}`);
@@ -127,7 +128,8 @@ async function main() {
   for (const [id, path] of [["CP-CN-1", "/api/discord/connect"], ["CP-DC-1b", "/api/discord/callback?state=x&code=y"]]) {
     const res = await fetch(BASE + path, { headers: { Cookie: `foodie_session=${FAKE_TOKEN}` }, redirect: "manual" });
     const ok = (res.status === 307 || res.status === 302) && (res.headers.get("location") ?? "").includes("discord=error");
-    ok ? passed++ : failed++;
+    if (ok) passed++;
+    else failed++;
     console.log(`${ok ? "\x1b[32mPASS\x1b[0m" : "\x1b[31mFAIL\x1b[0m"}  ${id.padEnd(9)} GET ${path.split("?")[0]}: a database step throws -> back with ?discord=error` +
       (ok ? "" : `  [${res.status} ${res.headers.get("location")}]`));
   }
@@ -161,12 +163,14 @@ async function main() {
     });
   });
   const timerOk = timer.out.includes("tick failed") && timer.code === 0;
-  timerOk ? passed++ : failed++;
+  if (timerOk) passed++;
+  else failed++;
   console.log(`${timerOk ? "\x1b[32mPASS\x1b[0m" : "\x1b[31mFAIL\x1b[0m"}  ${"CP-TM-5".padEnd(9)} ` +
     `worker/timer.ts: a tick cannot reach Oracle -> "tick failed" is logged and Ctrl+C still stops it cleanly` +
     (timerOk ? "" : `  [exit ${timer.code}: ${timer.out.trim().slice(-200)}]`));
   const notifyOk = timer.out.includes("notifications failed") && timer.out.indexOf("tick failed") < timer.out.indexOf("notifications failed");
-  notifyOk ? passed++ : failed++;
+  if (notifyOk) passed++;
+  else failed++;
   console.log(`${notifyOk ? "\x1b[32mPASS\x1b[0m" : "\x1b[31mFAIL\x1b[0m"}  ${"CP-RN-0".padEnd(9)} ` +
     `worker/timer.ts: the sending round cannot reach Oracle -> "notifications failed" is logged after the tick's own error` +
     (notifyOk ? "" : `  [${timer.out.trim().slice(-200)}]`));

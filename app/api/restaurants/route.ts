@@ -1,5 +1,7 @@
 import { NextRequest, NextResponse } from "next/server";
 import { findRestaurants } from "@/lib/restaurantRepository";
+import { isLatitude, isLongitude } from "@/lib/geo";
+import { parseCoordinate, parseId } from "@/lib/validation";
 
 // FR9: restaurants within 5 km count as nearby
 const NEARBY_RADIUS_KM = 5;
@@ -18,13 +20,9 @@ export async function GET(request: NextRequest) {
     const lngParam = params.get("lng");
     let location = null;
     if (latParam !== null || lngParam !== null) {
-      const lat = Number(latParam);
-      const lng = Number(lngParam);
-      if (
-        !latParam || !lngParam ||
-        !Number.isFinite(lat) || !Number.isFinite(lng) ||
-        Math.abs(lat) > 90 || Math.abs(lng) > 180
-      ) {
+      const lat = parseCoordinate(latParam);
+      const lng = parseCoordinate(lngParam);
+      if (!isLatitude(lat) || !isLongitude(lng)) {
         return badRequest("lat and lng must be valid coordinates, sent together");
       }
       location = { lat, lng, radiusKm: NEARBY_RADIUS_KM };
@@ -34,8 +32,8 @@ export async function GET(request: NextRequest) {
     const categoryParam = params.get("category");
     let categoryId: number | null = null;
     if (categoryParam) {
-      categoryId = Number(categoryParam);
-      if (!Number.isInteger(categoryId) || categoryId <= 0) {
+      categoryId = parseId(categoryParam);
+      if (categoryId === null) {
         return badRequest("category must be a category id");
       }
     }

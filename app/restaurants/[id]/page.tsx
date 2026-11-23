@@ -1,10 +1,13 @@
 "use client";
 
-import { useEffect, useState, type ReactNode } from "react";
+import { useEffect, useState } from "react";
 import Link from "next/link";
 import { useParams } from "next/navigation";
 import { useRequireUser } from "@/hooks/useRequireUser";
 import { MIN_ITEM_QUANTITY, MAX_ITEM_QUANTITY, CART_CHANGED_EVENT } from "@/lib/constants";
+import { LoadingScreen } from "@/components/LoadingScreen";
+import { QuantityButton } from "@/components/QuantityButton";
+import { formatCredits } from "@/lib/format";
 
 // FR13: a free customization
 interface Option {
@@ -37,9 +40,6 @@ interface Menu {
   items: MenuItem[];
 }
 
-// Prices are in credits: "1 credit", "2 credits"
-const credits = (n: number) => `${n} ${n === 1 ? "credit" : "credits"}`;
-
 // Restaurant Menu page (placeholder look): FR12-FR14
 export default function MenuPage() {
   // FR5: requires a logged-in user
@@ -66,11 +66,7 @@ export default function MenuPage() {
   }, [id]);
 
   if (!user || (!menu && !notFound && !error)) {
-    return (
-      <main className="grid min-h-dvh place-items-center">
-        <p className="text-ink/70">Loading…</p>
-      </main>
-    );
+    return <LoadingScreen />;
   }
 
   return (
@@ -109,7 +105,7 @@ export default function MenuPage() {
                         <span className="block text-sm text-ink/70">{item.description}</span>
                       )}
                     </span>
-                    <span className="shrink-0 text-ink">{credits(item.price)}</span>
+                    <span className="shrink-0 text-ink">{formatCredits(item.price)}</span>
                   </button>
                   {/* FR14: one item open at a time; the key resets its choices when another opens */}
                   {selectedId === item.id && <ItemOptions key={item.id} item={item} />}
@@ -170,23 +166,23 @@ function ItemOptions({ item }: { item: MenuItem }) {
       <div className="flex items-center gap-3">
         <span className="text-sm font-medium text-ink">Quantity</span>
         {/* FR14: quantity from 1 to 20 (limits from lib/constants.ts) */}
-        <StepButton
+        <QuantityButton
           label="Decrease quantity"
           disabled={quantity <= MIN_ITEM_QUANTITY}
           onClick={() => setQuantity((q) => q - 1)}
         >
           −
-        </StepButton>
+        </QuantityButton>
         <span className="w-6 text-center tabular-nums text-ink" aria-live="polite">
           {quantity}
         </span>
-        <StepButton
+        <QuantityButton
           label="Increase quantity"
           disabled={quantity >= MAX_ITEM_QUANTITY}
           onClick={() => setQuantity((q) => q + 1)}
         >
           +
-        </StepButton>
+        </QuantityButton>
       </div>
 
       {/* FR13, FR14: free customizations */}
@@ -220,14 +216,14 @@ function ItemOptions({ item }: { item: MenuItem }) {
                 className="size-4 accent-leaf"
               />
               <span className="text-ink">{e.name}</span>
-              <span className="ml-auto text-sm text-ink/70">+{credits(e.price)}</span>
+              <span className="ml-auto text-sm text-ink/70">+{formatCredits(e.price)}</span>
             </label>
           ))}
         </fieldset>
       )}
 
       {/* FR14: the running total */}
-      <p className="font-semibold text-ink">Total: {credits(total)}</p>
+      <p className="font-semibold text-ink">Total: {formatCredits(total)}</p>
 
       {/* FR14: add to the cart; a message confirms it or explains the problem */}
       <button
@@ -239,35 +235,10 @@ function ItemOptions({ item }: { item: MenuItem }) {
         {adding ? "Adding…" : "Add to cart"}
       </button>
       {status && (
-        <p role="status" className={status.ok ? "text-sm text-leaf" : "text-sm text-danger"}>
+        <p role={status.ok ? "status" : "alert"} className={status.ok ? "text-sm text-leaf" : "text-sm text-danger"}>
           {status.text}
         </p>
       )}
     </div>
-  );
-}
-
-// A + or - button for the quantity
-function StepButton({
-  label,
-  disabled,
-  onClick,
-  children,
-}: {
-  label: string;
-  disabled: boolean;
-  onClick: () => void;
-  children: ReactNode;
-}) {
-  return (
-    <button
-      type="button"
-      aria-label={label}
-      disabled={disabled}
-      onClick={onClick}
-      className="size-9 rounded-lg border border-line bg-white text-lg text-ink outline-none hover:bg-white/70 focus-visible:ring-4 focus-visible:ring-mango/50 disabled:opacity-40"
-    >
-      {children}
-    </button>
   );
 }

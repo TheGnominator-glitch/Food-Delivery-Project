@@ -2,6 +2,7 @@
 
 import { useEffect, useState } from "react";
 import { DeliveryMap } from "@/components/DeliveryMap";
+import { formatCredits } from "@/lib/format";
 
 // FR32: one past order, as returned by /api/orders/history
 interface HistoryEntry {
@@ -29,9 +30,6 @@ interface OrderDetails {
     extras: { name: string; price: number }[];
   }[];
 }
-
-// Prices are in credits: "1 credit", "2 credits"
-const credits = (n: number) => `${n} ${n === 1 ? "credit" : "credits"}`;
 
 // FR32, FR33: the list of delivered orders, each opening its details in place.
 // Shared by the Account page and the Order Tracking page (decision: one history, two entry points).
@@ -96,7 +94,7 @@ export function OrderHistory() {
               <div>
                 <p className="font-semibold text-ink">{order.restaurants.join(", ")}</p>
                 <p className="text-sm text-ink/70">
-                  {order.date} · {credits(order.total)}
+                  {order.date} · {formatCredits(order.total)}
                 </p>
               </div>
               <button
@@ -129,17 +127,17 @@ export function OrderHistory() {
                               {item.quantity} × {item.name}{" "}
                               <span className="text-ink/60">({item.restaurant})</span>
                             </span>
-                            <span>{credits(item.lineTotal)}</span>
+                            <span>{formatCredits(item.lineTotal)}</span>
                           </p>
                           {item.customizations.length > 0 && (
                             <p className="text-ink/70">{item.customizations.join(", ")}</p>
                           )}
                           {item.extras.length > 0 && (
                             <p className="text-ink/70">
-                              {item.extras.map((e) => `${e.name} (+${credits(e.price)})`).join(", ")}
+                              {item.extras.map((e) => `${e.name} (+${formatCredits(e.price)})`).join(", ")}
                             </p>
                           )}
-                          {item.quantity > 1 && <p className="text-ink/60">{credits(item.unitPrice)} each</p>}
+                          {item.quantity > 1 && <p className="text-ink/60">{formatCredits(item.unitPrice)} each</p>}
                         </li>
                       ))}
                     </ul>
@@ -147,15 +145,15 @@ export function OrderHistory() {
                     <dl className="mt-3 space-y-1 border-t border-line pt-3">
                       <div className="flex justify-between">
                         <dt>Subtotal</dt>
-                        <dd>{credits(detail.subtotal)}</dd>
+                        <dd>{formatCredits(detail.subtotal)}</dd>
                       </div>
                       <div className="flex justify-between">
                         <dt>Delivery</dt>
-                        <dd>{credits(detail.deliveryCost)}</dd>
+                        <dd>{formatCredits(detail.deliveryCost)}</dd>
                       </div>
                       <div className="flex justify-between font-semibold">
                         <dt>Total</dt>
-                        <dd>{credits(detail.total)}</dd>
+                        <dd>{formatCredits(detail.total)}</dd>
                       </div>
                     </dl>
                     <p className="mt-3 text-ink/70">Ordered {detail.date}, delivered here:</p>

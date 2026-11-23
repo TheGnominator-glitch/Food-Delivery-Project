@@ -1,7 +1,7 @@
 import { NextRequest, NextResponse } from "next/server";
 import { SESSION_COOKIE, getSessionUserId } from "@/lib/session";
 import { getOrderDetails } from "@/lib/historyRepository";
-import { isId } from "@/lib/validation";
+import { parseId } from "@/lib/validation";
 
 // FR33: GET /api/orders/history/[id] returns the full breakdown of one delivered order of the user's
 export async function GET(request: NextRequest, { params }: { params: Promise<{ id: string }> }) {
@@ -12,8 +12,8 @@ export async function GET(request: NextRequest, { params }: { params: Promise<{ 
     }
 
     // The id comes from the URL and must be a positive whole number
-    const orderId = Number((await params).id);
-    if (!isId(orderId)) {
+    const orderId = parseId((await params).id);
+    if (orderId === null) {
       return NextResponse.json({ error: "Order id must be a positive whole number" }, { status: 400 });
     }
 

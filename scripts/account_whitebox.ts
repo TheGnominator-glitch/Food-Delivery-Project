@@ -1,5 +1,5 @@
 // FR6, FR28, FR32, FR33, FR36: white-box tests for the Account module, one test per basis path of each of its
-// 7 graphs, plus MC/DC for the compound decisions of PATCH /api/me.
+// 8 graphs, plus MC/DC for the compound decisions of PATCH /api/me.
 // Graphs: diagrams/cfg/account_profile_cfg.png and diagrams/cfg/account_history_cfg.png
 // Paths that need the database to fail are checked by scripts/outage_check.ts.
 // Needs the dev server running and the seed loaded. Stop the order timer first (one test order is left
@@ -23,7 +23,8 @@ const nextIp = () => `${ipPrefix}.${++ipCounter}`;
 const rand = () => Math.random().toString(36).slice(2, 10).toUpperCase();
 
 function check(id: string, path: string, ok: boolean, detail = "") {
-  ok ? passed++ : failed++;
+  if (ok) passed++;
+  else failed++;
   const tag = ok ? "\x1b[32mPASS\x1b[0m" : "\x1b[31mFAIL\x1b[0m";
   console.log(`${tag}  ${id.padEnd(11)} ${path}${ok ? "" : `  [${detail}]`}`);
 }
@@ -305,38 +306,45 @@ async function main() {
       "only if an order becomes Delivered between the two queries; it is skipped and shows on the next load");
 
     // ---------------------------------------------------------------- getOrderDetails
-    console.log("\ngetOrderDetails (V(G) = 8)");
+    console.log("\ngetOrderDetails (V(G) = 2)");
     const de1a = await getOrderDetails(A.id, oB);
     const de1b = await getOrderDetails(A.id, o3);
     check("CP-DE-1", "D1(T) -> R1: another user's order, and the user's own unfinished order -> null",
       de1a === null && de1b === null);
+    const de2 = await getOrderDetails(A.id, o1);
+    check("CP-DE-2", "D1(F) -> R2: the user's delivered order -> its amounts, date, delivery point and items",
+      de2?.subtotal === 26 && de2.deliveryCost === 5 && de2.total === 31 && /^\d{4}-\d{2}-\d{2} \d{2}:\d{2}$/.test(de2.date) &&
+        de2.deliveryPoint.lat === DEFAULT_DELIVERY_POINT.lat && de2.deliveryPoint.lng === DEFAULT_DELIVERY_POINT.lng &&
+        de2.items.length === 1,
+      JSON.stringify(de2));
+
+    // ---------------------------------------------------------------- loadOrderLines (shared with Tracking)
+    console.log("\nloadOrderLines (V(G) = 7), reached through getOrderDetails");
     const oC = await insertOrder(C.id, "Delivered", 1, [], 3);
-    const de2 = await getOrderDetails(C.id, oC);
-    check("CP-DE-2", "L1(F) L2(F) L3(F) L4(F): a delivered order with no items -> items []",
-      de2 !== null && de2.items.length === 0 && de2.total === 8, JSON.stringify(de2));
-    const de3 = await getOrderDetails(B.id, oB);
-    const plain = de3?.items[0];
-    check("CP-DE-3", "L1(T) L4(T), L2-L3(F): one plain item -> price paid, no customizations or extras",
-      de3?.items.length === 1 && plain?.restaurant === r2Name && plain.quantity === 1 && plain.unitPrice === 9 &&
+    const ol1 = await getOrderDetails(C.id, oC);
+    check("CP-OL-1", "L1(F) L2(F) L3(F) L4(F): an order with no items -> []",
+      ol1 !== null && ol1.items.length === 0 && ol1.total === 8, JSON.stringify(ol1));
+    const ol2 = await getOrderDetails(B.id, oB);
+    const plain = ol2?.items[0];
+    check("CP-OL-2", "L1(T) L4(T), L2-L3(F): one plain item -> price paid, no customizations or extras",
+      ol2?.items.length === 1 && plain?.restaurant === r2Name && plain.quantity === 1 && plain.unitPrice === 9 &&
         plain.lineTotal === 9 && plain.customizations.length === 0 && plain.extras.length === 0,
-      JSON.stringify(de3));
-    const de4 = await getOrderDetails(A.id, o1);
-    const rich = de4?.items[0];
-    check("CP-DE-4", "L2(T) D2(T): the customization is attached to its item",
+      JSON.stringify(ol2));
+    const rich = de2?.items[0];
+    check("CP-OL-3", "L2(T) D2(T): the customization is attached to its item",
       JSON.stringify(rich?.customizations) === JSON.stringify([custName]), JSON.stringify(rich));
-    check("CP-DE-5", "L3(T) D3(T): the extra at its price paid; unit 11 + 2 = 13, line 13 x 2 = 26",
+    check("CP-OL-4", "L3(T) D3(T): the extra at its price paid; unit 11 + 2 = 13, line 13 x 2 = 26",
       JSON.stringify(rich?.extras) === JSON.stringify([{ name: extraName, price: 2 }]) && rich?.unitPrice === 13 &&
-        rich.lineTotal === 26 && de4?.subtotal === 26 && de4.deliveryCost === 5 && de4.total === 31 &&
-        de4.deliveryPoint.lat === DEFAULT_DELIVERY_POINT.lat && de4.deliveryPoint.lng === DEFAULT_DELIVERY_POINT.lng,
-      JSON.stringify(de4));
-    note("CP-DE-6", "D2(F): a customization row whose item is unknown",
+        rich.lineTotal === 26,
+      JSON.stringify(rich));
+    note("CP-OL-5", "D2(F): a customization row whose item is unknown",
       "infeasible: an order's items never change after checkout, and both queries use the same order id");
-    note("CP-DE-7", "D3(F): an extra row whose item is unknown", "infeasible, for the same reason as CP-DE-6");
-    const de8 = await getOrderDetails(A.id, o2);
-    check("CP-DE-8", "L1(T) and L4(T) twice: two items, grouped by restaurant name",
-      de8?.items.length === 2 && de8.items[0].restaurant === r1Name && de8.items[1].restaurant === r2Name &&
-        de8.items[0].lineTotal === 8 && de8.items[1].lineTotal === 6 && de8.total === 18,
-      JSON.stringify(de8?.items));
+    note("CP-OL-6", "D3(F): an extra row whose item is unknown", "infeasible, for the same reason as CP-OL-5");
+    const ol7 = await getOrderDetails(A.id, o2);
+    check("CP-OL-7", "L1(T) and L4(T) twice: two items, grouped by restaurant name",
+      ol7?.items.length === 2 && ol7.items[0].restaurant === r1Name && ol7.items[1].restaurant === r2Name &&
+        ol7.items[0].lineTotal === 8 && ol7.items[1].lineTotal === 6 && ol7.total === 18,
+      JSON.stringify(ol7?.items));
 
     // ---------------------------------------------------------------- the two routes
     console.log("\nGET /api/orders/history (V(G) = 3)");

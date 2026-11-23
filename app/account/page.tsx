@@ -9,9 +9,8 @@ import { OrderHistory } from "@/components/OrderHistory";
 import { AddressPin } from "@/components/AddressPin";
 import type { Point } from "@/lib/geo";
 import { MAX_LENGTH } from "@/lib/accountRules";
-
-// Prices are in credits: "1 credit", "2 credits"
-const credits = (n: number) => `${n} ${n === 1 ? "credit" : "credits"}`;
+import { LoadingScreen } from "@/components/LoadingScreen";
+import { formatCredits } from "@/lib/format";
 
 // The text fields FR6 lets the user edit (the address is a pin on the map: schema change 007)
 const EDITABLE = ["name", "email", "phone"] as const;
@@ -30,11 +29,7 @@ export default function AccountPage() {
   // FR5: requires a logged-in user; system flow line 12: the profile is fetched when the page loads
   const user = useRequireUser();
   if (!user) {
-    return (
-      <main className="grid min-h-dvh place-items-center">
-        <p className="text-ink/70">Loading…</p>
-      </main>
-    );
+    return <LoadingScreen />;
   }
   return <AccountView initialUser={user} />;
 }
@@ -303,7 +298,7 @@ function AccountView({ initialUser }: { initialUser: CurrentUser }) {
         {/* FR19, FR21 (system flow line 47): balance, and Buy credits returns here afterwards (line 45) */}
         <div className="mt-8 flex items-center justify-between gap-3 rounded-lg border border-line px-4 py-3">
           <span className="text-ink">
-            Balance: <span className="font-semibold">{credits(user.creditBalance)}</span>
+            Balance: <span className="font-semibold">{formatCredits(user.creditBalance)}</span>
           </span>
           <Link
             href="/credits?returnTo=/account"

@@ -1,6 +1,6 @@
 // FR5, FR7: white-box tests for the session code, one test per basis path of each graph:
 // GET /api/me (V(G) = 4), POST /api/logout (V(G) = 2), and the helpers getSessionUserId,
-// findSessionUserId and endSession (V(G) = 2 each). Graph: diagrams/cfg/session_cfg.png
+// findSessionUserId and endSession (V(G) = 2 each). Graph: "diagrams/cfg/session and logout.png"
 // Paths that need the database to fail are checked by scripts/outage_check.ts.
 // Needs the dev server running. Run: npx tsx scripts/session_whitebox.ts
 
@@ -23,7 +23,8 @@ const rand = () => Math.random().toString(36).slice(2, 10).toUpperCase();
 const hashOf = (token: string) => crypto.createHash("sha256").update(token).digest("hex");
 
 function check(id: string, path: string, ok: boolean, detail = "") {
-  ok ? passed++ : failed++;
+  if (ok) passed++;
+  else failed++;
   const tag = ok ? "\x1b[32mPASS\x1b[0m" : "\x1b[31mFAIL\x1b[0m";
   console.log(`${tag}  ${id.padEnd(9)} ${path}${ok ? "" : `  [${detail}]`}`);
 }

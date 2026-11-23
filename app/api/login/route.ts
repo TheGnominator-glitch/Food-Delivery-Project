@@ -83,6 +83,7 @@ export async function POST(request: NextRequest) {
 
     // FR4, NFR9: queue the login message (only queued if they opted in); a failure here never blocks login
     await queueAccountMessage(user.id, "login").catch((err) => console.error("Could not queue the login message:", err));
+
     const response = NextResponse.json({ message: "Logged in" }, { status: 200 });
     response.cookies.set(SESSION_COOKIE, token, sessionCookieOptions);
     return response;

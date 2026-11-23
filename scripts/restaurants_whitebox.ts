@@ -1,6 +1,6 @@
 // FR8-FR11: white-box tests for restaurant discovery, one test per basis path of each graph:
 // GET /api/restaurants (V(G) = 8), GET /api/categories (V(G) = 2), findRestaurants (V(G) = 6)
-// and its row mapper (V(G) = 2). Graph: diagrams/cfg/restaurants_cfg.png
+// and its row mapper (V(G) = 2). Graph: "diagrams/cfg/restaurants.png"
 // Paths that need the database to fail are checked by scripts/outage_check.ts; paths made impossible
 // by correlated decisions are documented as infeasible.
 // Needs the dev server running and the seed loaded. Run: npx tsx scripts/restaurants_whitebox.ts
@@ -16,7 +16,8 @@ let failed = 0;
 let noted = 0;
 
 function check(id: string, path: string, ok: boolean, detail = "") {
-  ok ? passed++ : failed++;
+  if (ok) passed++;
+  else failed++;
   const tag = ok ? "\x1b[32mPASS\x1b[0m" : "\x1b[31mFAIL\x1b[0m";
   console.log(`${tag}  ${id.padEnd(8)} ${path}${ok ? "" : `  [${detail}]`}`);
 }

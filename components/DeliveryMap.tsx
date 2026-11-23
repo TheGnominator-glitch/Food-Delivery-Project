@@ -4,11 +4,7 @@ import { useEffect, useRef } from "react";
 import type { Map as LeafletMap, Marker } from "leaflet";
 import "leaflet/dist/leaflet.css";
 import type { Point } from "@/lib/geo";
-
-// The pin's look (placeholder): a drawn shape, so no marker image files are needed
-const PIN_HTML =
-  '<div style="width:24px;height:24px;border-radius:50% 50% 50% 0;background:#1f5130;' +
-  'border:3px solid #fff;transform:rotate(-45deg);box-shadow:0 1px 4px rgba(0,0,0,.4)"></div>';
+import { PIN_HTML, addOsmTiles } from "@/components/mapLayers";
 
 // FR1, FR6, FR28, FR33: a map with one pin, used for the address on Signup and Account, for the delivery
 // point on Checkout, and (fixed) for a past order's delivery point. The pin starts at the given point;
@@ -44,11 +40,7 @@ export function DeliveryMap({
       if (cancelled || !containerRef.current || mapRef.current) return;
       const start = startRef.current;
       const map = L.map(containerRef.current).setView([start.lat, start.lng], 16);
-      // Map tiles from OpenStreetMap, which requires this credit on the map
-      L.tileLayer("https://tile.openstreetmap.org/{z}/{x}/{y}.png", {
-        maxZoom: 19,
-        attribution: "&copy; OpenStreetMap contributors",
-      }).addTo(map);
+      addOsmTiles(L, map);
       const icon = L.divIcon({ className: "", html: PIN_HTML, iconSize: [24, 24], iconAnchor: [12, 24] });
       const marker = L.marker([start.lat, start.lng], { draggable: !fixedRef.current, icon, title: titleRef.current }).addTo(map);
       if (!fixedRef.current) {

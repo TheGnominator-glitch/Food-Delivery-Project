@@ -5,7 +5,7 @@ import {
   PREP_MINUTES,
   type OrderStatus,
 } from "./constants";
-import { haversineKm, type Point } from "./geo";
+import { haversineKm, toStoredPrecision, type Point } from "./geo";
 
 // FR28: a delivery route, stored as JSON in orders.route
 export interface Route {
@@ -20,7 +20,7 @@ const clamp = (n: number, min: number, max: number) => Math.min(max, Math.max(mi
 
 // FR28: a route through the given points; its length is the sum of its straight segments
 export function routeFromPoints(source: Route["source"], points: Point[]): Route {
-  const rounded = points.map((p): [number, number] => [Math.round(p.lat * 1e6) / 1e6, Math.round(p.lng * 1e6) / 1e6]);
+  const rounded = points.map(toStoredPrecision).map((p): [number, number] => [p.lat, p.lng]);
   let km = 0;
   for (let i = 1; i < rounded.length; i++) {
     km += haversineKm({ lat: rounded[i - 1][0], lng: rounded[i - 1][1] }, { lat: rounded[i][0], lng: rounded[i][1] });

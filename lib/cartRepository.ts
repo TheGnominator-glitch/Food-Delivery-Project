@@ -1,6 +1,7 @@
 import oracledb from "oracledb";
-import { getConnection } from "./db";
+import { withConnection } from "./db";
 import { MAX_ITEM_QUANTITY } from "./constants";
+import { priceLine } from "./pricing";
 
 // FR13: the options a menu item offers
 export interface MenuItemOptions {
@@ -10,8 +11,7 @@ export interface MenuItemOptions {
 
 // FR14: the options a menu item offers, or null if the item does not exist
 export async function findMenuItemOptions(menuItemId: number): Promise<MenuItemOptions | null> {
-  const connection = await getConnection();
-  try {
+  return withConnection(async (connection) => {
     const item = await connection.execute(`SELECT id FROM menu_item WHERE id = :id`, { id: menuItemId });
     if ((item.rows as unknown[][]).length === 0) return null;
 
@@ -27,9 +27,7 @@ export async function findMenuItemOptions(menuItemId: number): Promise<MenuItemO
       customizationIds: new Set((customizations.rows as unknown[][]).map(([id]) => Number(id))),
       extraIds: new Set((extras.rows as unknown[][]).map(([id]) => Number(id))),
     };
-  } finally {
-    await connection.close();
-  }
+  });
 }
 
 // FR16: one line of the cart, priced at the current menu prices
@@ -55,8 +53,7 @@ export interface Cart {
 
 // FR15-FR17: the user's cart from the database, grouped by restaurant, at current prices
 export async function getCart(userId: string): Promise<Cart> {
-  const connection = await getConnection();
-  try {
+  return withConnection(async (connection) => {
     const lineResult = await connection.execute(
       `SELECT ci.id, ci.quantity, mi.id, mi.name, mi.price, r.id, r.name
        FROM cart_item ci
@@ -114,18 +111,14 @@ export async function getCart(userId: string): Promise<Cart> {
     // FR16: prices are always calculated here, never taken from the browser
     const items: CartLine[] = [];
     for (const { basePrice, ...line } of lines.values()) {
-      line.unitPrice = basePrice + line.extras.reduce((sum, e) => sum + e.price, 0);
-      line.lineTotal = line.unitPrice * line.quantity;
-      items.push(line);
+      items.push({ ...line, ...priceLine(basePrice, line.extras, line.quantity) });
     }
     return {
       items,
       subtotal: items.reduce((sum, l) => sum + l.lineTotal, 0),
       itemCount: items.reduce((sum, l) => sum + l.quantity, 0),
     };
-  } finally {
-    await connection.close();
-  }
+  });
 }
 
 export type AddResult =
@@ -149,8 +142,7 @@ export async function addCartItem(
   customizationIds: number[],
   extraIds: number[]
 ): Promise<AddResult> {
-  const connection = await getConnection();
-  try {
+  return withConnection(async (connection) => {
     // This item's lines already in the cart, locked until the end of this transaction
     const lineResult = await connection.execute(
       `SELECT id, quantity FROM cart_item
@@ -217,30 +209,24 @@ export async function addCartItem(
     }
     await connection.commit(); // the line and its choices are saved together, or not at all
     return { outcome: "added", cartItemId, quantity };
-  } finally {
-    await connection.close(); // closing without commit rolls back any partial change
-  }
+  });
 }
 
 // FR16: change a line's quantity; false if the line is not in this user's cart
 export async function updateCartItemQuantity(userId: string, cartItemId: number, quantity: number): Promise<boolean> {
-  const connection = await getConnection();
-  try {
+  return withConnection(async (connection) => {
     const result = await connection.execute(
       `UPDATE cart_item SET quantity = :quantity WHERE id = :id AND user_id = :userId`,
       { quantity, id: cartItemId, userId },
       { autoCommit: true }
     );
     return result.rowsAffected === 1;
-  } finally {
-    await connection.close();
-  }
+  });
 }
 
 // FR16: remove a line and its choices; false if the line is not in this user's cart
 export async function removeCartItem(userId: string, cartItemId: number): Promise<boolean> {
-  const connection = await getConnection();
-  try {
+  return withConnection(async (connection) => {
     const owned = await connection.execute(
       `SELECT id FROM cart_item WHERE id = :id AND user_id = :userId FOR UPDATE`,
       { id: cartItemId, userId }
@@ -253,7 +239,5 @@ export async function removeCartItem(userId: string, cartItemId: number): Promis
     await connection.execute(`DELETE FROM cart_item WHERE id = :id`, { id: cartItemId });
     await connection.commit();
     return true;
-  } finally {
-    await connection.close();
-  }
+  });
 }

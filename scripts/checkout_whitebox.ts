@@ -1,6 +1,6 @@
 // FR18-FR20, FR23-FR25, FR28: white-box tests for checkout, one test per basis path of each graph:
 // GET /api/checkout (V(G) = 6), POST /api/checkout (11), placeOrder (9), loadCart (6) and planDelivery (3).
-// Graphs: diagrams/cfg/checkout_routes_cfg.png, checkout_logic_cfg.png
+// Graphs: "diagrams/cfg/checkout routes.png" and "checkout logic.png"
 // Paths that need the database to fail are checked by scripts/outage_check.ts.
 // Needs the dev server running and the seed loaded. Run: npx tsx scripts/checkout_whitebox.ts
 
@@ -23,7 +23,8 @@ const nextIp = () => `${ipPrefix}.${++ipCounter}`;
 const rand = () => Math.random().toString(36).slice(2, 10).toUpperCase();
 
 function check(id: string, path: string, ok: boolean, detail = "") {
-  ok ? passed++ : failed++;
+  if (ok) passed++;
+  else failed++;
   const tag = ok ? "\x1b[32mPASS\x1b[0m" : "\x1b[31mFAIL\x1b[0m";
   console.log(`${tag}  ${id.padEnd(9)} ${path}${ok ? "" : `  [${detail}]`}`);
 }

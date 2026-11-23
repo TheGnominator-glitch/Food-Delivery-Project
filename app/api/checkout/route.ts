@@ -16,8 +16,9 @@ export async function GET(request: NextRequest) {
 
     // FR28: the delivery point from the map pin
     const params = request.nextUrl.searchParams;
-    const lat = params.get("lat") === null ? NaN : Number(params.get("lat"));
-    const lng = params.get("lng") === null ? NaN : Number(params.get("lng"));
+    // T1, T2: a missing or blank value counts as missing (Number("") would otherwise read it as 0)
+    const lat = !params.get("lat")?.trim() ? NaN : Number(params.get("lat"));
+    const lng = !params.get("lng")?.trim() ? NaN : Number(params.get("lng"));
     if (!isLatitude(lat) || !isLongitude(lng)) {
       return badRequest(COORDINATES);
     }

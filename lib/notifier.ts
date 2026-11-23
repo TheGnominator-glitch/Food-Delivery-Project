@@ -1,8 +1,6 @@
 import { discordConfig, sendDirectMessage } from "./discord";
 import { cancelOptedOut, deliverMessage, expireUnlinked, listDueMessages, type QueuedMessage } from "./notificationRepository";
-
-// Prices are in credits: "1 credit", "2 credits"
-const credits = (n: number) => `${n} ${n === 1 ? "credit" : "credits"}`;
+import { formatCredits } from "./format";
 
 // FR4, FR24, FR27: the text of each message type
 export function messageText(m: QueuedMessage): string {
@@ -13,7 +11,7 @@ export function messageText(m: QueuedMessage): string {
     case "login":
       return `New login to your Foodie account on ${m.createdAt}.`;
     case "order_placed":
-      return `${order} placed: ${m.orderTotal === null ? "" : `${credits(m.orderTotal)}. `}We'll message you as it moves along.`;
+      return `${order} placed: ${m.orderTotal === null ? "" : `${formatCredits(m.orderTotal)}. `}We'll message you as it moves along.`;
     case "driver_assigned":
       return `${order}: a driver has been assigned.`;
     case "on_the_way":

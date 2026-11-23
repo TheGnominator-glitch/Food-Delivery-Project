@@ -1,7 +1,7 @@
 // FR14-FR17: white-box tests for the cart, one test per basis path of each graph:
 // POST /api/cart (V(G) = 15), GET /api/cart (3), PATCH /api/cart/[id] (8), DELETE /api/cart/[id] (5),
 // and the repository: findMenuItemOptions (2), addCartItem (8), sameIds (2), getCart (5), removeCartItem (2).
-// Graphs: diagrams/cfg/cart_post_cfg.png, cart_routes_cfg.png, cart_repository_cfg.png
+// Graphs: "diagrams/cfg/cart post.png", "cart routes.png" and "cart repository.png"
 // Paths that need the database to fail are checked by scripts/outage_check.ts.
 // Needs the dev server running and the seed loaded. Run: npx tsx scripts/cart_whitebox.ts
 
@@ -22,7 +22,8 @@ const nextIp = () => `${ipPrefix}.${++ipCounter}`;
 const rand = () => Math.random().toString(36).slice(2, 10).toUpperCase();
 
 function check(id: string, path: string, ok: boolean, detail = "") {
-  ok ? passed++ : failed++;
+  if (ok) passed++;
+  else failed++;
   const tag = ok ? "\x1b[32mPASS\x1b[0m" : "\x1b[31mFAIL\x1b[0m";
   console.log(`${tag}  ${id.padEnd(9)} ${path}${ok ? "" : `  [${detail}]`}`);
 }

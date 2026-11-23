@@ -78,7 +78,8 @@ function note(id: string, path: string, reason: string) {
 
 function check(id: string, path: string, reply: Reply, status: number, message: string) {
   const ok = reply.status === status && reply.message === message;
-  ok ? passed++ : failed++;
+  if (ok) passed++;
+  else failed++;
   const tag = ok ? "\x1b[32mPASS\x1b[0m" : "\x1b[31mFAIL\x1b[0m";
   const detail = ok ? "" : `  [expected ${status} "${message}", got ${reply.status} "${reply.message}"]`;
   console.log(`${tag}  ${id.padEnd(9)} ${path}${detail}`);

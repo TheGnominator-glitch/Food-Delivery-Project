@@ -1,4 +1,4 @@
-import { planDelivery } from "./geo";
+import { planDelivery, toStoredPrecision, type Point } from "./geo";
 import { fetchRoute } from "./osrm";
 import { driverPosition, nextStatus, routeFromPoints, targetStatus } from "./simulation";
 import { getOrderStops, listUnfinishedOrders, saveProgress, saveRoute } from "./trackingRepository";
@@ -24,9 +24,12 @@ export interface TickReport {
   errors: { orderId: number; message: string }[];
 }
 
-const samePoint = (a: { lat: number; lng: number } | null, b: { lat: number; lng: number } | null) =>
-  a === b || (a !== null && b !== null &&
-    Math.round(a.lat * 1e6) === Math.round(b.lat * 1e6) && Math.round(a.lng * 1e6) === Math.round(b.lng * 1e6));
+// Two driver positions are the same when they match at the 6 decimals Oracle stores
+function samePoint(a: Point | null, b: Point | null): boolean {
+  if (a === null || b === null) return a === b;
+  const [x, y] = [toStoredPrecision(a), toStoredPrecision(b)];
+  return x.lat === y.lat && x.lng === y.lng;
+}
 
 // FR26-FR29: one tick of the timer. For every unfinished order: calculate its route if it has none,
 // then move it at most one status forward and move the driver. One order failing never stops the others.

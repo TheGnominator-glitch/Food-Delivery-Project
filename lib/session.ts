@@ -9,6 +9,7 @@ export const SESSION_DAYS = 7;
 function hashToken(token: string): string {
   return crypto.createHash("sha256").update(token).digest("hex");
 }
+
 // FR5: create a random 64-character token via crypto.randomBytes and store its hash
 export async function createSession(userId: string): Promise<string> {
   const token = crypto.randomBytes(32).toString("hex");

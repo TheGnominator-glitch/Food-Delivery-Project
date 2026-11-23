@@ -5,26 +5,15 @@ import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
 import { useRequireUser } from "@/hooks/useRequireUser";
 import { safeReturnTo } from "@/lib/navigation";
-import { COP_PER_CREDIT, CREDIT_PACKAGES, MAX_CREDIT_PURCHASE, MIN_CREDIT_PURCHASE } from "@/lib/constants";
-
-// Prices are in credits: "1 credit", "2 credits"
-const credits = (n: number) => `${n} ${n === 1 ? "credit" : "credits"}`;
-
-// FR21: the price in pesos, e.g. "25.000 COP"
-const cop = (n: number) => `${(n * COP_PER_CREDIT).toLocaleString("es-CO")} COP`;
-
-function Loading() {
-  return (
-    <main className="grid min-h-dvh place-items-center">
-      <p className="text-ink/70">Loading…</p>
-    </main>
-  );
-}
+import { CREDIT_PACKAGES, MAX_CREDIT_PURCHASE, MIN_CREDIT_PURCHASE } from "@/lib/constants";
+import { isCreditAmount } from "@/lib/validation";
+import { LoadingScreen } from "@/components/LoadingScreen";
+import { formatCop, formatCredits } from "@/lib/format";
 
 // Buy Credits page (placeholder look): FR21. Reading the URL needs a loading boundary in Next.js.
 export default function BuyCreditsPage() {
   return (
-    <Suspense fallback={<Loading />}>
+    <Suspense fallback={<LoadingScreen />}>
       <BuyCredits />
     </Suspense>
   );
@@ -39,13 +28,11 @@ function BuyCredits() {
   const [choice, setChoice] = useState<number | "custom">(CREDIT_PACKAGES[0]);
   const [custom, setCustom] = useState("");
 
-  if (!user) return <Loading />;
+  if (!user) return <LoadingScreen />;
 
   // FR21: a package, or a custom whole number from 1 to 1000
   const amount = choice === "custom" ? Number(custom) : choice;
-  const amountValid =
-    (choice !== "custom" || custom.trim() !== "") &&
-    Number.isInteger(amount) && amount >= MIN_CREDIT_PURCHASE && amount <= MAX_CREDIT_PURCHASE;
+  const amountValid = (choice !== "custom" || custom.trim() !== "") && isCreditAmount(amount);
 
   // FR21: "Enter card details" carries the amount forward to the Card Details page
   function enterCardDetails() {
@@ -60,7 +47,7 @@ function BuyCredits() {
           Back
         </Link>
         <h1 className="mt-6 text-3xl font-bold text-ink">Buy credits</h1>
-        <p className="mt-2 text-ink/70">Your balance: {credits(user.creditBalance)}</p>
+        <p className="mt-2 text-ink/70">Your balance: {formatCredits(user.creditBalance)}</p>
 
         {/* FR21: a fixed package or a custom amount */}
         <fieldset className="mt-8">
@@ -97,7 +84,7 @@ function BuyCredits() {
         {/* FR21: packages show their fixed price; a custom amount's price is calculated as it is typed */}
         {amountValid && (
           <p className="mt-6 font-semibold text-ink">
-            {credits(amount)} = {cop(amount)}
+            {formatCredits(amount)} = {formatCop(amount)}
           </p>
         )}
 

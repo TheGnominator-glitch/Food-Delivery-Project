@@ -1,10 +1,9 @@
-import { getConnection } from "./db";
+import { withConnection } from "./db";
 
 // FR21, FR25: add the credits and record the purchase together, then return the new balance.
 // Either both changes are saved or neither is, so the balance always matches the transaction history.
 export async function purchaseCredits(userId: string, amount: number): Promise<number> {
-  const connection = await getConnection();
-  try {
+  return withConnection(async (connection) => {
     await connection.execute(
       `UPDATE users SET credit_balance = credit_balance + :amount WHERE id = :userId`,
       { amount, userId }
@@ -16,7 +15,5 @@ export async function purchaseCredits(userId: string, amount: number): Promise<n
     const result = await connection.execute(`SELECT credit_balance FROM users WHERE id = :userId`, { userId });
     await connection.commit();
     return Number((result.rows as unknown[][])[0][0]);
-  } finally {
-    await connection.close(); // closing without commit rolls back any partial change
-  }
+  });
 }

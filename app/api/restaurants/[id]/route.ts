@@ -1,5 +1,6 @@
 import { NextRequest, NextResponse } from "next/server";
 import { findRestaurantMenu } from "@/lib/restaurantRepository";
+import { parseId } from "@/lib/validation";
 
 // FR12, FR13: GET /api/restaurants/[id] returns one restaurant's menu, with each item's options
 export async function GET(
@@ -7,10 +8,9 @@ export async function GET(
   { params }: { params: Promise<{ id: string }> }
 ) {
   try {
-    const { id } = await params;
-    const restaurantId = Number(id);
     // The id comes from the URL and must be a positive whole number
-    if (!Number.isInteger(restaurantId) || restaurantId <= 0) {
+    const restaurantId = parseId((await params).id);
+    if (restaurantId === null) {
       return NextResponse.json({ error: "Restaurant id must be a positive whole number" }, { status: 400 });
     }
 

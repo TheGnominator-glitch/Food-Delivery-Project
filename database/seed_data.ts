@@ -2,24 +2,24 @@
 // FR13: a paid extra and its price for one item
 export interface SeedExtra {
   name: string;
-  price: number; 
+  price: number;
 }
 
 // FR12, FR13: a menu item and its options
 export interface SeedItem {
   name: string;
-  price: number; 
+  price: number;
   description?: string;
-  customizations?: string[]; 
-  extras?: SeedExtra[]; 
+  customizations?: string[];
+  extras?: SeedExtra[];
 }
 
 // FR9: a restaurant; latitude and longitude stay null until real coordinates are known
 export interface SeedRestaurant {
   name: string;
   category: string;
-  spot: string; 
-  latitude: number | null; 
+  spot: string;
+  latitude: number | null;
   longitude: number | null;
   items: SeedItem[];
 }

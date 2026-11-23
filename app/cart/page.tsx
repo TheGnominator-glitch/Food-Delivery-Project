@@ -1,14 +1,18 @@
 "use client";
 
-import { useEffect, useState, type ReactNode } from "react";
+import { useEffect, useState } from "react";
 import Link from "next/link";
 import { useRequireUser } from "@/hooks/useRequireUser";
 import { MIN_ITEM_QUANTITY, MAX_ITEM_QUANTITY, CART_CHANGED_EVENT } from "@/lib/constants";
+import { LoadingScreen } from "@/components/LoadingScreen";
+import { QuantityButton } from "@/components/QuantityButton";
+import { formatCredits } from "@/lib/format";
 
 // FR16: one line of the cart, as returned by /api/cart
 interface CartLine {
   id: number;
   name: string;
+  restaurantId: number;
   restaurantName: string;
   quantity: number;
   unitPrice: number;
@@ -24,9 +28,6 @@ interface Cart {
   itemCount: number;
 }
 
-// Prices are in credits: "1 credit", "2 credits"
-const credits = (n: number) => `${n} ${n === 1 ? "credit" : "credits"}`;
-
 // FR17: the cart comes from the database, so it is the same after closing the browser
 async function fetchCart(): Promise<Cart> {
   const res = await fetch("/api/cart");
@@ -35,13 +36,14 @@ async function fetchCart(): Promise<Cart> {
   return data;
 }
 
-// FR15: lines grouped by restaurant (the API already sorts them by restaurant)
+// FR15: lines grouped by restaurant (the API already sorts them by restaurant). Grouped by id, so two
+// restaurants that happen to share a name are never merged.
 function groupByRestaurant(items: CartLine[]) {
-  const groups: { restaurant: string; lines: CartLine[] }[] = [];
+  const groups: { restaurantId: number; restaurant: string; lines: CartLine[] }[] = [];
   for (const line of items) {
     const last = groups[groups.length - 1];
-    if (last && last.restaurant === line.restaurantName) last.lines.push(line);
-    else groups.push({ restaurant: line.restaurantName, lines: [line] });
+    if (last && last.restaurantId === line.restaurantId) last.lines.push(line);
+    else groups.push({ restaurantId: line.restaurantId, restaurant: line.restaurantName, lines: [line] });
   }
   return groups;
 }
@@ -88,11 +90,7 @@ export default function CartPage() {
   const remove = (lineId: number) => change(lineId, { method: "DELETE" });
 
   if (!user || (!cart && !error)) {
-    return (
-      <main className="grid min-h-dvh place-items-center">
-        <p className="text-ink/70">Loading…</p>
-      </main>
-    );
+    return <LoadingScreen />;
   }
 
   return (
@@ -122,20 +120,20 @@ export default function CartPage() {
         {/* FR15, FR16: every line, grouped by restaurant, with its choices and price */}
         {cart &&
           groupByRestaurant(cart.items).map((group) => (
-            <section key={group.restaurant} className="mt-8">
+            <section key={group.restaurantId} className="mt-8">
               <h2 className="text-lg font-semibold text-ink">{group.restaurant}</h2>
               <ul className="mt-2 divide-y divide-mist border-y border-mist">
                 {group.lines.map((line) => (
                   <li key={line.id} className="py-4">
                     <div className="flex items-baseline justify-between gap-4">
                       <span className="font-semibold text-ink">{line.name}</span>
-                      <span className="shrink-0 text-ink">{credits(line.lineTotal)}</span>
+                      <span className="shrink-0 text-ink">{formatCredits(line.lineTotal)}</span>
                     </div>
                     {(line.customizations.length > 0 || line.extras.length > 0) && (
                       <p className="mt-1 text-sm text-ink/70">
                         {[
                           ...line.customizations.map((c) => c.name),
-                          ...line.extras.map((e) => `${e.name} (+${credits(e.price)})`),
+                          ...line.extras.map((e) => `${e.name} (+${formatCredits(e.price)})`),
                         ].join(", ")}
                       </p>
                     )}
@@ -156,7 +154,7 @@ export default function CartPage() {
                       >
                         +
                       </QuantityButton>
-                      <span className="text-sm text-ink/70">{credits(line.unitPrice)} each</span>
+                      <span className="text-sm text-ink/70">{formatCredits(line.unitPrice)} each</span>
                       {/* FR16: remove the line */}
                       <button
                         type="button"
@@ -177,7 +175,7 @@ export default function CartPage() {
         {cart && cart.items.length > 0 && (
           <p className="mt-8 flex justify-between text-lg font-semibold text-ink">
             <span>Subtotal</span>
-            <span>{credits(cart.subtotal)}</span>
+            <span>{formatCredits(cart.subtotal)}</span>
           </p>
         )}
 
@@ -192,30 +190,5 @@ export default function CartPage() {
         )}
       </div>
     </main>
-  );
-}
-
-// A + or - button for a line's quantity
-function QuantityButton({
-  label,
-  disabled,
-  onClick,
-  children,
-}: {
-  label: string;
-  disabled: boolean;
-  onClick: () => void;
-  children: ReactNode;
-}) {
-  return (
-    <button
-      type="button"
-      aria-label={label}
-      disabled={disabled}
-      onClick={onClick}
-      className="size-9 rounded-lg border border-line bg-white text-lg text-ink outline-none hover:bg-white/70 focus-visible:ring-4 focus-visible:ring-mango/50 disabled:opacity-40"
-    >
-      {children}
-    </button>
   );
 }

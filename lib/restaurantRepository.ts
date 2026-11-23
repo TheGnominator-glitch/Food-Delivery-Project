@@ -1,4 +1,4 @@
-import { getConnection } from "./db";
+import { withConnection } from "./db";
 
 // FR10: a restaurant category
 export interface Category {
@@ -12,7 +12,7 @@ export interface RestaurantSummary {
   name: string;
   categoryId: number;
   category: string;
-  distanceKm: number | null; 
+  distanceKm: number | null;
 }
 
 // FR9-FR11: the filters the list can apply
@@ -24,14 +24,11 @@ export interface RestaurantFilters {
 
 // FR10: all categories, alphabetically, for the filter buttons
 export async function listCategories(): Promise<Category[]> {
-  const connection = await getConnection();
-  try {
+  return withConnection(async (connection) => {
     const result = await connection.execute(`SELECT id, name FROM category ORDER BY name`);
     const rows = result.rows as unknown[][];
     return rows.map(([id, name]) => ({ id: Number(id), name: String(name) }));
-  } finally {
-    await connection.close();
-  }
+  });
 }
 
 // FR9: straight-line distance in km via the haversine formula, calculated by Oracle (ACOS(-1) is pi)
@@ -39,7 +36,6 @@ const DISTANCE_KM = `6371 * 2 * ASIN(SQRT(
     POWER(SIN((r.latitude - :lat) * ACOS(-1) / 360), 2) +
     COS(:lat * ACOS(-1) / 180) * COS(r.latitude * ACOS(-1) / 180) *
     POWER(SIN((r.longitude - :lng) * ACOS(-1) / 360), 2)))`;
-
 
 // FR9-FR11: list restaurants; only fixed SQL pieces are joined, every value goes in as a bind variable
 export async function findRestaurants(filters: RestaurantFilters): Promise<RestaurantSummary[]> {
@@ -75,8 +71,7 @@ export async function findRestaurants(filters: RestaurantFilters): Promise<Resta
     ${conditions.length > 0 ? "WHERE " + conditions.join(" AND ") : ""}
     ORDER BY ${filters.location ? "distance_km" : "name"}`;
 
-  const connection = await getConnection();
-  try {
+  return withConnection(async (connection) => {
     const result = await connection.execute(sql, binds);
     const rows = result.rows as unknown[][];
     return rows.map(([id, name, categoryId, category, distance]) => ({
@@ -86,9 +81,7 @@ export async function findRestaurants(filters: RestaurantFilters): Promise<Resta
       category: String(category),
       distanceKm: distance === null ? null : Math.round(Number(distance) * 10) / 10,
     }));
-  } finally {
-    await connection.close();
-  }
+  });
 }
 
 // FR13: a free customization
@@ -101,14 +94,14 @@ export interface MenuOption {
 export interface MenuExtra {
   id: number;
   name: string;
-  price: number; 
+  price: number;
 }
 
 // FR12, FR13: a menu item and its options
 export interface MenuItem {
   id: number;
   name: string;
-  price: number; 
+  price: number;
   description: string | null;
   customizations: MenuOption[];
   extras: MenuExtra[];
@@ -124,8 +117,7 @@ export interface RestaurantMenu {
 
 // FR12, FR13: a restaurant with its items and each item's options (null if not found)
 export async function findRestaurantMenu(restaurantId: number): Promise<RestaurantMenu | null> {
-  const connection = await getConnection();
-  try {
+  return withConnection(async (connection) => {
     const restaurantResult = await connection.execute(
       `SELECT r.id, r.name, c.name
        FROM restaurant r JOIN category c ON c.id = r.category_id
@@ -183,7 +175,5 @@ export async function findRestaurantMenu(restaurantId: number): Promise<Restaura
     }
 
     return { id: Number(id), name: String(name), category: String(category), items: Array.from(items.values()) };
-  } finally {
-    await connection.close();
-  }
+  });
 }

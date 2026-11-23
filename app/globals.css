@@ -3,12 +3,12 @@
 
 /* Placeholder design tokens; the final look is decided in the design phase */
 @theme {
-  --color-leaf: #1f5130;  
-  --color-mango: #f2b134;  
-  --color-ink: #1e2b24;    
-  --color-mist: #eef3ef;   
-  --color-line: #7d8d82;   
-  --color-danger: #b3261e; 
+  --color-leaf: #1f5130;
+  --color-mango: #f2b134;
+  --color-ink: #1e2b24;
+  --color-mist: #eef3ef;
+  --color-line: #7d8d82;
+  --color-danger: #b3261e;
 }
 
 /* Makes the brand font the default for every page */

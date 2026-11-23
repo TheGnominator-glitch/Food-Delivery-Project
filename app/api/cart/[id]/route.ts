@@ -1,7 +1,7 @@
 import { NextRequest, NextResponse } from "next/server";
 import { SESSION_COOKIE, getSessionUserId } from "@/lib/session";
 import { removeCartItem, updateCartItemQuantity } from "@/lib/cartRepository";
-import { isId, isQuantity } from "@/lib/validation";
+import { isQuantity, parseId } from "@/lib/validation";
 
 type Context = { params: Promise<{ id: string }> };
 
@@ -18,8 +18,8 @@ export async function PATCH(request: NextRequest, { params }: Context) {
     }
 
     // The id comes from the URL and must be a positive whole number
-    const cartItemId = Number((await params).id);
-    if (!isId(cartItemId)) {
+    const cartItemId = parseId((await params).id);
+    if (cartItemId === null) {
       return badRequest("Cart item id must be a positive whole number");
     }
 
@@ -60,8 +60,8 @@ export async function DELETE(request: NextRequest, { params }: Context) {
     }
 
     // The id comes from the URL and must be a positive whole number
-    const cartItemId = Number((await params).id);
-    if (!isId(cartItemId)) {
+    const cartItemId = parseId((await params).id);
+    if (cartItemId === null) {
       return badRequest("Cart item id must be a positive whole number");
     }
 

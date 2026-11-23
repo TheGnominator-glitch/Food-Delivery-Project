@@ -3,6 +3,7 @@
 import { useEffect, useState, type ReactNode } from "react";
 import Link from "next/link";
 import { useRequireUser } from "@/hooks/useRequireUser";
+import { LoadingScreen } from "@/components/LoadingScreen";
 
 // FR9: one restaurant of the list, as returned by /api/restaurants
 interface Restaurant {
@@ -39,7 +40,8 @@ export default function RestaurantsPage() {
   // FR8: ask the browser for the location via navigator.geolocation; denied means "show all"
   useEffect(() => {
     if (!("geolocation" in navigator)) {
-      setLocation({ status: "denied" });
+      // Deferred, so the state is never set during the effect itself (the same as Signup and Checkout)
+      setTimeout(() => setLocation({ status: "denied" }), 0);
       return;
     }
     navigator.geolocation.getCurrentPosition(
@@ -92,11 +94,7 @@ export default function RestaurantsPage() {
   }, [location, categoryId, search]);
 
   if (!user) {
-    return (
-      <main className="grid min-h-dvh place-items-center">
-        <p className="text-ink/70">Loading…</p>
-      </main>
-    );
+    return <LoadingScreen />;
   }
 
   return (

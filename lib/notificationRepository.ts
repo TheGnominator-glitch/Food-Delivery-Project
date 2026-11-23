@@ -1,5 +1,6 @@
-import { getConnection } from "./db";
+import { withConnection } from "./db";
 import { NOTIFY_BATCH, NOTIFY_HOLD_HOURS, NOTIFY_MAX_RETRIES, NOTIFY_RETRY_MINUTES } from "./constants";
+import { firstName } from "./format";
 
 // FR4: the account messages; order messages are queued by checkout (FR24) and the timer (FR27)
 export type AccountMessage = "signup" | "login";
@@ -7,8 +8,7 @@ export type AccountMessage = "signup" | "login";
 // FR4, NFR9: queue a message only if the user has opted in; the check is part of the insert itself,
 // so a message can never be queued for someone who has not. Returns whether a row was queued.
 export async function queueAccountMessage(userId: string, type: AccountMessage): Promise<boolean> {
-  const connection = await getConnection();
-  try {
+  return withConnection(async (connection) => {
     const result = await connection.execute(
       `INSERT INTO notification_queue (user_id, message_type)
        SELECT id, :messageType FROM users WHERE id = :userId AND notify_opt_in = 1`,
@@ -16,15 +16,12 @@ export async function queueAccountMessage(userId: string, type: AccountMessage):
       { autoCommit: true }
     );
     return result.rowsAffected === 1;
-  } finally {
-    await connection.close();
-  }
+  });
 }
 
 // NFR9: messages still waiting for a user who has since turned notifications off are never sent
 export async function cancelOptedOut(): Promise<number> {
-  const connection = await getConnection();
-  try {
+  return withConnection(async (connection) => {
     const result = await connection.execute(
       `UPDATE notification_queue q
        SET status = 'cancelled', last_error = 'The user turned notifications off'
@@ -34,15 +31,12 @@ export async function cancelOptedOut(): Promise<number> {
       { autoCommit: true }
     );
     return result.rowsAffected ?? 0;
-  } finally {
-    await connection.close();
-  }
+  });
 }
 
 // Decision: messages of a user who opted in but never connected Discord wait 24 hours, then fail
 export async function expireUnlinked(): Promise<number> {
-  const connection = await getConnection();
-  try {
+  return withConnection(async (connection) => {
     const result = await connection.execute(
       `UPDATE notification_queue q
        SET status = 'failed', last_error = 'Discord was not connected within ${NOTIFY_HOLD_HOURS} hours'
@@ -53,16 +47,13 @@ export async function expireUnlinked(): Promise<number> {
       { autoCommit: true }
     );
     return result.rowsAffected ?? 0;
-  } finally {
-    await connection.close();
-  }
+  });
 }
 
 // NFR8: the messages ready to send now, oldest first: pending, for an opted-in user with Discord connected,
 // and either never tried or last tried at least a minute ago
 export async function listDueMessages(): Promise<number[]> {
-  const connection = await getConnection();
-  try {
+  return withConnection(async (connection) => {
     const result = await connection.execute(
       `SELECT q.id FROM notification_queue q JOIN users u ON u.id = q.user_id
        WHERE q.status = 'pending' AND u.notify_opt_in = 1 AND u.discord_user_id IS NOT NULL
@@ -71,9 +62,7 @@ export async function listDueMessages(): Promise<number[]> {
        FETCH FIRST ${NOTIFY_BATCH} ROWS ONLY`
     );
     return (result.rows as unknown[][]).map(([id]) => Number(id));
-  } finally {
-    await connection.close();
-  }
+  });
 }
 
 // One message, with what its text needs
@@ -93,8 +82,7 @@ export type DeliveryResult = "sent" | "retry" | "failed" | "skipped";
 // SKIP LOCKED means a second timer running at the same moment skips this row instead of sending it twice.
 // A row that is no longer due (sent, cancelled, opted out, disconnected) is skipped untouched.
 export async function deliverMessage(id: number, send: (message: QueuedMessage) => Promise<void>): Promise<DeliveryResult> {
-  const connection = await getConnection();
-  try {
+  return withConnection(async (connection) => {
     // Lock the queue row alone (no joins), so the lock is as simple as Oracle allows
     const locked = await connection.execute(
       `SELECT retry_count FROM notification_queue WHERE id = :id AND status = 'pending' FOR UPDATE SKIP LOCKED`,
@@ -122,7 +110,7 @@ export async function deliverMessage(id: number, send: (message: QueuedMessage) 
       orderId: orderId === null ? null : Number(orderId),
       orderTotal: total === null ? null : Number(total),
       createdAt: String(createdAt),
-      firstName: String(name).trim().split(/\s+/)[0],
+      firstName: firstName(String(name)),
       discordUserId: String(discordUserId),
     };
 
@@ -137,14 +125,13 @@ export async function deliverMessage(id: number, send: (message: QueuedMessage) 
       outcome = "sent";
     } catch (err) {
       // NFR8: up to 3 retries; the failure after the third retry is permanent
-      const retries = retryCount;
-      outcome = retries < NOTIFY_MAX_RETRIES ? "retry" : "failed";
+      outcome = retryCount < NOTIFY_MAX_RETRIES ? "retry" : "failed";
       await connection.execute(
         `UPDATE notification_queue
          SET retry_count = :retries, status = :newStatus, last_attempt_at = SYSDATE, last_error = :lastError
          WHERE id = :id`,
         {
-          retries: outcome === "retry" ? retries + 1 : retries,
+          retries: outcome === "retry" ? retryCount + 1 : retryCount,
           newStatus: outcome === "retry" ? "pending" : "failed",
           lastError: String((err as Error)?.message ?? err).slice(0, 400),
           id,
@@ -153,7 +140,5 @@ export async function deliverMessage(id: number, send: (message: QueuedMessage) 
     }
     await connection.commit();
     return outcome;
-  } finally {
-    await connection.close();
-  }
+  });
 }
