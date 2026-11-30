@@ -16,7 +16,7 @@ export function Field({
         <input
           {...props}
           aria-describedby={hint ? hintId : undefined}
-          className="mt-1 w-full rounded-lg border border-line bg-white px-3 py-2.5 text-ink outline-none focus-visible:border-leaf focus-visible:ring-4 focus-visible:ring-mango/50 read-only:bg-mist read-only:text-ink/70"
+          className="input mt-1"
         />
       </label>
       {hint && (

@@ -40,7 +40,7 @@ interface Menu {
   items: MenuItem[];
 }
 
-// Restaurant Menu page (placeholder look): FR12-FR14
+// Restaurant Menu page: FR12-FR14
 export default function MenuPage() {
   // FR5: requires a logged-in user
   const user = useRequireUser();
@@ -70,7 +70,7 @@ export default function MenuPage() {
   }
 
   return (
-    <main className="min-h-dvh px-6 py-12 sm:py-20">
+    <main className="px-6 py-8 sm:py-12">
       <div className="mx-auto max-w-md">
         <Link href="/restaurants" className="text-sm text-ink/70 underline">
           Back to restaurants
@@ -90,14 +90,14 @@ export default function MenuPage() {
             <p className="mt-1 text-ink/70">{menu.category}</p>
 
             {/* FR12: every item with its price and description; tapping one opens its options */}
-            <ul className="mt-6 divide-y divide-mist border-y border-mist">
+            <ul className="mt-6 divide-y divide-rule border-y border-rule">
               {menu.items.map((item) => (
                 <li key={item.id} className="py-4">
                   <button
                     type="button"
                     aria-expanded={selectedId === item.id}
                     onClick={() => setSelectedId(selectedId === item.id ? null : item.id)}
-                    className="flex w-full items-baseline justify-between gap-4 text-left outline-none focus-visible:ring-4 focus-visible:ring-mango/50"
+                    className="flex w-full items-baseline justify-between gap-4 text-left"
                   >
                     <span>
                       <span className="block font-semibold text-ink">{item.name}</span>
@@ -162,7 +162,7 @@ function ItemOptions({ item }: { item: MenuItem }) {
   }
 
   return (
-    <div className="mt-4 space-y-4 rounded-lg bg-mist p-4">
+    <div className="mt-4 space-y-4 bg-mist p-4">
       <div className="flex items-center gap-3">
         <span className="text-sm font-medium text-ink">Quantity</span>
         {/* FR14: quantity from 1 to 20 (limits from lib/constants.ts) */}
@@ -195,7 +195,7 @@ function ItemOptions({ item }: { item: MenuItem }) {
                 type="checkbox"
                 checked={customizationIds.includes(c.id)}
                 onChange={() => setCustomizationIds((ids) => toggle(ids, c.id))}
-                className="size-4 accent-leaf"
+                className="size-4 accent-brand"
               />
               <span className="text-ink">{c.name}</span>
             </label>
@@ -213,7 +213,7 @@ function ItemOptions({ item }: { item: MenuItem }) {
                 type="checkbox"
                 checked={extraIds.includes(e.id)}
                 onChange={() => setExtraIds((ids) => toggle(ids, e.id))}
-                className="size-4 accent-leaf"
+                className="size-4 accent-brand"
               />
               <span className="text-ink">{e.name}</span>
               <span className="ml-auto text-sm text-ink/70">+{formatCredits(e.price)}</span>
@@ -230,12 +230,12 @@ function ItemOptions({ item }: { item: MenuItem }) {
         type="button"
         onClick={addToCart}
         disabled={adding}
-        className="w-full rounded-lg bg-leaf py-3 font-semibold text-white outline-none hover:opacity-90 focus-visible:ring-4 focus-visible:ring-mango/50 disabled:opacity-60"
+        className="btn w-full py-3"
       >
         {adding ? "Adding…" : "Add to cart"}
       </button>
       {status && (
-        <p role={status.ok ? "status" : "alert"} className={status.ok ? "text-sm text-leaf" : "text-sm text-danger"}>
+        <p role={status.ok ? "status" : "alert"} className={status.ok ? "text-sm text-brand" : "text-sm text-danger"}>
           {status.text}
         </p>
       )}

@@ -4,6 +4,7 @@ import { useState, type FormEvent } from "react";
 import { useRouter } from "next/navigation";
 import { Field } from "@/components/Field";
 import { AddressPin } from "@/components/AddressPin";
+import { Logo } from "@/components/Logo";
 import type { Point } from "@/lib/geo";
 
 // The page's two modes, chosen by the user with a toggle (system flow)
@@ -81,19 +82,22 @@ export default function LoginPage() {
   return (
     <main className="min-h-dvh px-6 py-12 sm:py-20">
       <div className="mx-auto max-w-md">
-        <p className="text-6xl font-extrabold tracking-tight text-leaf">foodie</p>
+        {/* The page has no top bar: the large logo is its heading */}
+        <h1 className="text-6xl leading-tight">
+          <Logo />
+        </h1>
         <p className="mt-3 text-ink/70">Order from restaurants near you in Pereira.</p>
 
         {/* Log in / Sign up toggle */}
-        <div className="mt-10 flex gap-6 border-b border-mist">
+        <div className="mt-10 flex gap-6 border-b border-rule">
           {(["login", "signup"] as const).map((m) => (
             <button
               key={m}
               type="button"
               aria-pressed={mode === m}
               onClick={() => switchMode(m)}
-              className={`-mb-px border-b-2 pb-2 outline-none focus-visible:ring-4 focus-visible:ring-mango/50 ${
-                mode === m ? "border-mango font-semibold text-ink" : "border-transparent text-ink/70"
+              className={`-mb-px border-b-2 pb-2 ${
+                mode === m ? "border-brand font-semibold text-ink" : "border-transparent text-ink/70"
               }`}
             >
               {m === "login" ? "Log in" : "Sign up"}
@@ -134,7 +138,7 @@ export default function LoginPage() {
                 }}
               />
               <label className="flex items-start gap-3 pt-1">
-                <input type="checkbox" name="notifyOptIn" className="mt-1 size-4 accent-leaf" />
+                <input type="checkbox" name="notifyOptIn" className="mt-1 size-4 accent-brand" />
                 <span className="text-ink">
                   Send me order updates on Discord
                   <span className="block text-sm text-ink/70">You&apos;ll connect your Discord account next.</span>
@@ -153,7 +157,7 @@ export default function LoginPage() {
           <button
             type="submit"
             disabled={busy}
-            className="w-full rounded-lg bg-leaf px-4 py-3 font-semibold text-white outline-none hover:bg-leaf/90 focus-visible:ring-4 focus-visible:ring-mango/50 disabled:opacity-60"
+            className="btn w-full px-4 py-3"
           >
             {mode === "login"
               ? busy ? "Logging in…" : "Log in"

@@ -9,8 +9,8 @@ function isHidden(path: string): boolean {
   return path === "/" || path === "/login" || path === "/orders" || path.startsWith("/account");
 }
 
-// FR31: the active-order banner (placeholder look). Checked on every page load (system flow): any order
-// not yet Delivered shows the banner with a link to the Order Tracking page; otherwise it is hidden.
+// FR31: the active-order banner. Checked on every page load (system flow): any order not yet Delivered
+// shows the banner with a link to the Order Tracking page; otherwise it is hidden.
 export function OrderBanner() {
   const pathname = usePathname();
   const hidden = isHidden(pathname);
@@ -32,11 +32,15 @@ export function OrderBanner() {
 
   if (hidden || status === null) return null;
   return (
-    <Link
-      href="/orders"
-      className="fixed inset-x-4 bottom-4 z-10 mx-auto block max-w-md rounded-lg bg-ink px-4 py-3 text-center text-sm font-semibold text-white shadow outline-none focus-visible:ring-4 focus-visible:ring-mango/50"
-    >
-      Your order: {status}. Track it
-    </Link>
+    <>
+      {/* Empty space at the end of the page, so the banner never covers the page's last lines or buttons */}
+      <div aria-hidden="true" className="h-20" />
+      <Link
+        href="/orders"
+        className="fixed inset-x-4 bottom-4 z-10 mx-auto block max-w-md bg-ink px-4 py-3 text-center text-sm font-semibold text-white"
+      >
+        Your order: {status}. Track it
+      </Link>
+    </>
   );
 }

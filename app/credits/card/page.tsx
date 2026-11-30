@@ -10,7 +10,7 @@ import { isCreditAmount, parseWholeNumber } from "@/lib/validation";
 import { LoadingScreen } from "@/components/LoadingScreen";
 import { formatCop, formatCredits } from "@/lib/format";
 
-// Card Details page (placeholder look): FR21, FR22. Reading the URL needs a loading boundary in Next.js.
+// Card Details page: FR21, FR22. Reading the URL needs a loading boundary in Next.js.
 export default function CardDetailsPage() {
   return (
     <Suspense fallback={<LoadingScreen />}>
@@ -39,10 +39,10 @@ function CardDetails() {
   // A missing or invalid amount (e.g. a hand-edited link) goes back to choosing one
   if (!amountValid) {
     return (
-      <main className="min-h-dvh px-6 py-12 sm:py-20">
+      <main className="px-6 py-8 sm:py-12">
         <div className="mx-auto max-w-md">
           <p className="text-ink/70">Choose how many credits to buy first.</p>
-          <Link href={changeAmount} className="mt-4 inline-block font-semibold text-leaf underline">
+          <Link href={changeAmount} className="mt-4 inline-block font-semibold text-brand underline">
             Buy credits
           </Link>
         </div>
@@ -80,7 +80,7 @@ function CardDetails() {
   }
 
   return (
-    <main className="min-h-dvh px-6 py-12 sm:py-20">
+    <main className="px-6 py-8 sm:py-12">
       <div className="mx-auto max-w-md">
         <Link href={changeAmount} className="text-sm text-ink/70 underline">
           Change amount
@@ -108,7 +108,7 @@ function CardDetails() {
           <button
             type="submit"
             disabled={paying}
-            className="w-full rounded-lg bg-leaf py-3 font-semibold text-white outline-none hover:opacity-90 focus-visible:ring-4 focus-visible:ring-mango/50 disabled:opacity-60"
+            className="btn w-full py-3"
           >
             {paying ? "Paying…" : `Confirm purchase: ${formatCop(amount)}`}
           </button>
@@ -128,7 +128,7 @@ function CardField({ label, name, placeholder, autoComplete }: { label: string; 
         placeholder={placeholder}
         autoComplete={autoComplete}
         inputMode="numeric"
-        className="mt-1 w-full rounded-lg border border-line bg-white px-3 py-2.5 text-ink outline-none focus-visible:ring-4 focus-visible:ring-mango/50"
+        className="input mt-1"
       />
     </label>
   );

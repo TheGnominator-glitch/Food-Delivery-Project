@@ -1,23 +1,69 @@
 /* Tailwind CSS utility classes */
 @import "tailwindcss";
 
-/* Placeholder design tokens; the final look is decided in the design phase */
+/* Design tokens: Byzantium purple as the main color, mango for the logo and the selected toggle, purple-tinted grays */
 @theme {
-  --color-leaf: #1f5130;
+  --color-brand: #702963;
   --color-mango: #f2b134;
-  --color-ink: #1e2b24;
-  --color-mist: #eef3ef;
-  --color-line: #7d8d82;
+  --color-ink: #2b2129;
+  --color-mist: #f4eef3;
+  --color-rule: #e4dbe2;
+  --color-line: #8c7f89;
   --color-danger: #b3261e;
 }
 
-/* Makes the brand font the default for every page */
+/* Makes the body font the default for every page */
 @theme inline {
-  --font-sans: var(--font-brand);
+  --font-sans: var(--font-body);
 }
 
 /* Base page background and text color */
 body {
   background: #ffffff;
   color: var(--color-ink);
+}
+
+/* Keyboard focus: one plain outline everywhere, so keyboard users always see where they are */
+:focus-visible {
+  outline: 2px solid var(--color-brand);
+  outline-offset: 2px;
+}
+
+@layer components {
+  /* Every button, and every link styled as one, looks the same: filled purple, no button is highlighted, no rounding,
+     no hover */
+  .btn {
+    display: inline-block;
+    border: 2px solid var(--color-brand);
+    background: var(--color-brand);
+    color: #ffffff;
+    font-weight: 600;
+    text-align: center;
+  }
+
+  /* A toggle (category filter, credit amount) shows which one is on: the selected one turns mango */
+  .btn[aria-pressed="true"] {
+    border-color: var(--color-mango);
+    background: var(--color-mango);
+    color: var(--color-ink);
+  }
+
+  .btn:disabled {
+    opacity: 0.5;
+  }
+
+  /* Text inputs (forms, search, credits, card details) */
+  .input {
+    display: block;
+    width: 100%;
+    border: 1px solid var(--color-line);
+    background: #ffffff;
+    padding: 0.625rem 0.75rem;
+    color: var(--color-ink);
+  }
+
+  .input:read-only {
+    background: var(--color-mist);
+    color: color-mix(in srgb, var(--color-ink) 70%, transparent);
+  }
 }

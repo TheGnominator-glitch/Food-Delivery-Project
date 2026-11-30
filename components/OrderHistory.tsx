@@ -83,7 +83,7 @@ export function OrderHistory() {
   if (orders.length === 0) return <p className="mt-4 text-ink/70">No past orders yet.</p>;
 
   return (
-    <ul className="mt-4 divide-y divide-mist border-y border-mist">
+    <ul className="mt-4 divide-y divide-rule border-y border-rule">
       {orders.map((order) => {
         const open = openId === order.id;
         const detail = details[order.id];
@@ -102,14 +102,14 @@ export function OrderHistory() {
                 onClick={() => toggle(order.id)}
                 aria-expanded={open}
                 aria-controls={`order-${order.id}`}
-                className="shrink-0 rounded-lg border border-line px-3 py-1.5 text-sm font-medium text-ink outline-none hover:bg-mist focus-visible:ring-4 focus-visible:ring-mango/50"
+                className="btn px-3 py-1.5 text-sm shrink-0"
               >
                 {open ? "Hide details" : "View details"}
               </button>
             </div>
 
             {open && (
-              <div id={`order-${order.id}`} className="mt-3 rounded-lg bg-mist/60 p-3 text-sm text-ink">
+              <div id={`order-${order.id}`} className="mt-3 bg-mist p-3 text-sm text-ink">
                 {!detail && !detailError && <p className="text-ink/70">Loading…</p>}
                 {!detail && detailError && (
                   <p role="alert" className="text-danger">
@@ -125,7 +125,7 @@ export function OrderHistory() {
                           <p className="flex justify-between gap-3">
                             <span>
                               {item.quantity} × {item.name}{" "}
-                              <span className="text-ink/60">({item.restaurant})</span>
+                              <span className="text-ink/70">({item.restaurant})</span>
                             </span>
                             <span>{formatCredits(item.lineTotal)}</span>
                           </p>
@@ -137,7 +137,7 @@ export function OrderHistory() {
                               {item.extras.map((e) => `${e.name} (+${formatCredits(e.price)})`).join(", ")}
                             </p>
                           )}
-                          {item.quantity > 1 && <p className="text-ink/60">{formatCredits(item.unitPrice)} each</p>}
+                          {item.quantity > 1 && <p className="text-ink/70">{formatCredits(item.unitPrice)} each</p>}
                         </li>
                       ))}
                     </ul>

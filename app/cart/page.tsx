@@ -48,7 +48,7 @@ function groupByRestaurant(items: CartLine[]) {
   return groups;
 }
 
-// Cart page (placeholder look): FR15-FR17
+// Cart page: FR15-FR17
 export default function CartPage() {
   // FR5: requires a logged-in user
   const user = useRequireUser();
@@ -94,7 +94,7 @@ export default function CartPage() {
   }
 
   return (
-    <main className="min-h-dvh px-6 py-12 sm:py-20">
+    <main className="px-6 py-8 sm:py-12">
       <div className="mx-auto max-w-md">
         <Link href="/restaurants" className="text-sm text-ink/70 underline">
           Back to restaurants
@@ -122,7 +122,7 @@ export default function CartPage() {
           groupByRestaurant(cart.items).map((group) => (
             <section key={group.restaurantId} className="mt-8">
               <h2 className="text-lg font-semibold text-ink">{group.restaurant}</h2>
-              <ul className="mt-2 divide-y divide-mist border-y border-mist">
+              <ul className="mt-2 divide-y divide-rule border-y border-rule">
                 {group.lines.map((line) => (
                   <li key={line.id} className="py-4">
                     <div className="flex items-baseline justify-between gap-4">
@@ -160,7 +160,7 @@ export default function CartPage() {
                         type="button"
                         onClick={() => remove(line.id)}
                         disabled={busyId !== null}
-                        className="ml-auto text-sm text-danger underline disabled:opacity-40"
+                        className="btn ml-auto px-3 py-1.5 text-sm"
                       >
                         Remove
                       </button>
@@ -183,7 +183,7 @@ export default function CartPage() {
         {cart && cart.items.length > 0 && (
           <Link
             href="/checkout"
-            className="mt-6 block rounded-lg bg-leaf py-3 text-center font-semibold text-white outline-none hover:opacity-90 focus-visible:ring-4 focus-visible:ring-mango/50"
+            className="btn mt-6 block py-3"
           >
             Checkout
           </Link>

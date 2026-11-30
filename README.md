@@ -105,10 +105,6 @@ npx tsx worker/timer.ts
 
 On every tick the timer also sends the queued Discord notifications. Without the Discord settings below it says "Discord notifications: off" and messages simply wait in the queue; everything else works the same.
 
-### 10. Discord setup
-
-Users who opt in connect their Discord account from Signup or the Account page; a bot then sends them their signup and login confirmations and order updates by direct message. A bot can only message people who share a server with it, so connecting also adds the user to a Foodie server
-
 ## Scripts
 
 Run every script from the project root.
@@ -145,11 +141,12 @@ The tests create accounts whose IDs start with `TST` (and, for the menu, a tempo
 
 ## Project structure
 
+
 ```
 app/          pages and API endpoints
-components/   shared page parts: the maps, the order history, form fields, buttons
-lib/          database access, sessions, rate limiting, Discord and order simulation
-worker/       the order timer 
+components/   shared page parts: the top bar and logo, the maps, the order history, form fields, buttons
+lib/          database access, sessions, rate limiting, Discord and the order simulation
+worker/       the order timer
 hooks/        shared React hooks
 database/     schema and seed data
 scripts/      tests and utilities

@@ -54,7 +54,7 @@ export function AddressPin({
         {point ? (
           <DeliveryMap point={point} onChange={(p) => onChange(p, false)} title="Address location" />
         ) : (
-          <div className="grid h-64 place-items-center rounded-lg border border-line text-sm text-ink/70">
+          <div className="grid h-64 place-items-center border border-line text-sm text-ink/70">
             {locating ? "Finding your location…" : ""}
           </div>
         )}

@@ -10,7 +10,7 @@ import { isCreditAmount } from "@/lib/validation";
 import { LoadingScreen } from "@/components/LoadingScreen";
 import { formatCop, formatCredits } from "@/lib/format";
 
-// Buy Credits page (placeholder look): FR21. Reading the URL needs a loading boundary in Next.js.
+// Buy Credits page: FR21. Reading the URL needs a loading boundary in Next.js.
 export default function BuyCreditsPage() {
   return (
     <Suspense fallback={<LoadingScreen />}>
@@ -41,7 +41,7 @@ function BuyCredits() {
   }
 
   return (
-    <main className="min-h-dvh px-6 py-12 sm:py-20">
+    <main className="px-6 py-8 sm:py-12">
       <div className="mx-auto max-w-md">
         <Link href={returnTo} className="text-sm text-ink/70 underline">
           Back
@@ -75,7 +75,7 @@ function BuyCredits() {
                 step={1}
                 value={custom}
                 onChange={(e) => setCustom(e.target.value)}
-                className="mt-1 w-full rounded-lg border border-line bg-white px-3 py-2.5 text-ink outline-none focus-visible:ring-4 focus-visible:ring-mango/50"
+                className="input mt-1"
               />
             </label>
           )}
@@ -92,7 +92,7 @@ function BuyCredits() {
           type="button"
           onClick={enterCardDetails}
           disabled={!amountValid}
-          className="mt-6 w-full rounded-lg bg-leaf py-3 font-semibold text-white outline-none hover:opacity-90 focus-visible:ring-4 focus-visible:ring-mango/50 disabled:opacity-60"
+          className="btn mt-6 w-full py-3"
         >
           Enter card details
         </button>
@@ -108,9 +108,7 @@ function AmountButton({ active, onClick, children }: { active: boolean; onClick:
       type="button"
       aria-pressed={active}
       onClick={onClick}
-      className={`rounded-lg border px-4 py-2 font-medium outline-none focus-visible:ring-4 focus-visible:ring-mango/50 ${
-        active ? "border-leaf bg-leaf text-white" : "border-line bg-white text-ink hover:bg-mist"
-      }`}
+      className="btn px-4 py-2"
     >
       {children}
     </button>

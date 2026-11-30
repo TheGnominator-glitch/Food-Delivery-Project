@@ -26,7 +26,7 @@ type LocationState =
   | { status: "granted"; lat: number; lng: number }
   | { status: "denied" };
 
-// Restaurant List page (placeholder look): FR8-FR11
+// Restaurant List page: FR8-FR11
 export default function RestaurantsPage() {
   const user = useRequireUser();
   const [location, setLocation] = useState<LocationState>({ status: "asking" });
@@ -98,7 +98,7 @@ export default function RestaurantsPage() {
   }
 
   return (
-    <main className="min-h-dvh px-6 py-12 sm:py-20">
+    <main className="px-6 py-8 sm:py-12">
       <div className="mx-auto max-w-md">
         <Link href="/home" className="text-sm text-ink/70 underline">
           Back to home
@@ -123,7 +123,7 @@ export default function RestaurantsPage() {
             value={search}
             onChange={(e) => setSearch(e.target.value)}
             maxLength={100}
-            className="mt-1 w-full rounded-lg border border-line bg-white px-3 py-2.5 text-ink outline-none focus-visible:border-leaf focus-visible:ring-4 focus-visible:ring-mango/50"
+            className="input mt-1"
           />
         </label>
 
@@ -154,13 +154,13 @@ export default function RestaurantsPage() {
         ) : restaurants.length === 0 ? (
           <p className="mt-6 text-ink/70">No restaurants match. Try another category or clear the search.</p>
         ) : (
-          <ul className="mt-6 divide-y divide-mist border-y border-mist">
+          <ul className="mt-6 divide-y divide-rule border-y border-rule">
             {/* FR9: each restaurant links to its menu (FR12) */}
             {restaurants.map((r) => (
               <li key={r.id}>
                 <Link
                   href={`/restaurants/${r.id}`}
-                  className="block py-4 outline-none hover:bg-mist focus-visible:ring-4 focus-visible:ring-mango/50"
+                  className="block py-4"
                 >
                   <span className="block font-semibold text-ink">{r.name}</span>
                   <span className="block text-sm text-ink/70">
@@ -192,9 +192,7 @@ function FilterButton({
       type="button"
       aria-pressed={active}
       onClick={onClick}
-      className={`rounded-full border px-3 py-1.5 text-sm outline-none focus-visible:ring-4 focus-visible:ring-mango/50 ${
-        active ? "border-leaf bg-leaf text-white" : "border-line text-ink hover:bg-mist"
-      }`}
+      className="btn px-3 py-1.5 text-sm"
     >
       {children}
     </button>

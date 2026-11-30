@@ -31,7 +31,7 @@ function etaText(order: Tracking): string {
   return `Arriving in about ${order.etaMinutes} min`;
 }
 
-// Order Tracking page (placeholder look): FR26, FR28-FR30, NFR2
+// Order Tracking page: FR26, FR28-FR30, NFR2
 export default function OrdersPage() {
   // FR5: requires a logged-in user
   const user = useRequireUser();
@@ -77,7 +77,7 @@ export default function OrdersPage() {
   const step = order ? ORDER_STATUSES.indexOf(order.status) : -1;
 
   return (
-    <main className="min-h-dvh px-6 py-12 sm:py-20">
+    <main className="px-6 py-8 sm:py-12">
       <div className="mx-auto max-w-md">
         <Link href="/home" className="text-sm text-ink/70 underline">
           Back to home
@@ -107,7 +107,7 @@ export default function OrdersPage() {
                 <li
                   key={s}
                   aria-current={i === step ? "step" : undefined}
-                  className={`rounded-lg px-1 py-2 ${i <= step ? "bg-leaf text-white" : "bg-mist text-ink/60"} ${
+                  className={`px-1 py-2 ${i <= step ? "bg-brand text-white" : "bg-mist text-ink/70"} ${
                     i === step ? "font-semibold" : ""
                   }`}
                 >
@@ -136,7 +136,7 @@ export default function OrdersPage() {
             </p>
 
             {/* FR30 (system flow): the order's items */}
-            <ul className="mt-6 divide-y divide-mist border-y border-mist">
+            <ul className="mt-6 divide-y divide-rule border-y border-rule">
               {order.items.map((item, i) => (
                 <li key={i} className="py-3 text-ink">
                   {item.quantity} × {item.name}

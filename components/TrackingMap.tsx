@@ -6,13 +6,10 @@ import "leaflet/dist/leaflet.css";
 import type { Point, Stop } from "@/lib/geo";
 import { PIN_HTML, addOsmTiles } from "@/components/mapLayers";
 
-// Marker looks (placeholder): drawn shapes, so no marker image files are needed
-const RESTAURANT_HTML =
-  '<div style="width:18px;height:18px;border-radius:4px;background:#f2b134;border:3px solid #fff;' +
-  'box-shadow:0 1px 4px rgba(0,0,0,.4)"></div>';
-const DRIVER_HTML =
-  '<div style="width:20px;height:20px;border-radius:50%;background:#2563eb;border:3px solid #fff;' +
-  'box-shadow:0 1px 4px rgba(0,0,0,.4)"></div>';
+// Marker looks: drawn shapes, so no marker image files are needed. Restaurants are mango squares and the
+// driver a blue circle, so both stand apart from the purple delivery pin and route.
+const RESTAURANT_HTML = '<div style="width:18px;height:18px;background:#f2b134;border:3px solid #fff"></div>';
+const DRIVER_HTML = '<div style="width:20px;height:20px;border-radius:50%;background:#2563eb;border:3px solid #fff"></div>';
 
 // The FOSSGIS routing server asks for credit and a "fix the map" link wherever its routes are shown
 const ROUTE_CREDIT =
@@ -43,7 +40,7 @@ export function TrackingMap(props: TrackingMapProps) {
     if (!L || !map) return;
     const { route, driver } = latest.current;
     if (route && !routeRef.current) {
-      routeRef.current = L.polyline(route.points, { color: "#1f5130", weight: 4, opacity: 0.7 }).addTo(map);
+      routeRef.current = L.polyline(route.points, { color: "#702963", weight: 4, opacity: 0.7 }).addTo(map);
       if (route.source === "osrm" && !creditedRef.current) {
         map.attributionControl.addAttribution(ROUTE_CREDIT);
         creditedRef.current = true;
@@ -102,5 +99,6 @@ export function TrackingMap(props: TrackingMapProps) {
     sync();
   });
 
-  return <div ref={containerRef} className="h-72 w-full overflow-hidden rounded-lg border border-line" />;
+  // isolate: Leaflet's layers use high z-indexes, so the map keeps them to itself and never covers the top bar or banner
+  return <div ref={containerRef} className="isolate h-72 w-full overflow-hidden border border-line" />;
 }

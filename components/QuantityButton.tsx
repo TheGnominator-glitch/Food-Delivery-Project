@@ -18,7 +18,7 @@ export function QuantityButton({
       aria-label={label}
       disabled={disabled}
       onClick={onClick}
-      className="size-9 rounded-lg border border-line bg-white text-lg text-ink outline-none hover:bg-white/70 focus-visible:ring-4 focus-visible:ring-mango/50 disabled:opacity-40"
+      className="btn size-9 text-lg leading-none"
     >
       {children}
     </button>

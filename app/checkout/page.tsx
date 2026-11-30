@@ -31,7 +31,7 @@ interface Quote {
   hasActiveOrder: boolean;
 }
 
-// Checkout page (placeholder look): FR18-FR20, FR23
+// Checkout page: FR18-FR20, FR23
 export default function CheckoutPage() {
   // FR5: requires a logged-in user
   const user = useRequireUser();
@@ -154,7 +154,7 @@ export default function CheckoutPage() {
   }
 
   return (
-    <main className="min-h-dvh px-6 py-12 sm:py-20">
+    <main className="px-6 py-8 sm:py-12">
       <div className="mx-auto max-w-md">
         <Link href="/cart" className="text-sm text-ink/70 underline">
           Back to cart
@@ -206,7 +206,7 @@ export default function CheckoutPage() {
                   <button
                     type="button"
                     onClick={() => choosePoint(savedPin)}
-                    className="rounded-lg border border-line px-3 py-1.5 text-sm font-medium text-ink outline-none hover:bg-mist focus-visible:ring-4 focus-visible:ring-mango/50"
+                    className="btn px-3 py-1.5 text-sm"
                   >
                     My address
                   </button>
@@ -215,7 +215,7 @@ export default function CheckoutPage() {
                   type="button"
                   onClick={goToCurrentLocation}
                   disabled={locating}
-                  className="rounded-lg border border-line px-3 py-1.5 text-sm font-medium text-ink outline-none hover:bg-mist focus-visible:ring-4 focus-visible:ring-mango/50 disabled:opacity-60"
+                  className="btn px-3 py-1.5 text-sm"
                 >
                   {locating ? "Finding you…" : "Use my current location"}
                 </button>
@@ -223,7 +223,7 @@ export default function CheckoutPage() {
             </section>
 
             {/* FR15, FR23: every item, from every restaurant */}
-            <ul className="mt-8 divide-y divide-mist border-y border-mist">
+            <ul className="mt-8 divide-y divide-rule border-y border-rule">
               {quote.items.map((line) => (
                 <li key={line.cartItemId} className="py-3">
                   <div className="flex items-baseline justify-between gap-4">
@@ -260,7 +260,7 @@ export default function CheckoutPage() {
               type="button"
               onClick={confirmAndPay}
               disabled={paying}
-              className="mt-8 w-full rounded-lg bg-leaf py-3 font-semibold text-white outline-none hover:opacity-90 focus-visible:ring-4 focus-visible:ring-mango/50 disabled:opacity-60"
+              className="btn mt-8 w-full py-3"
             >
               {paying ? "Placing order…" : `Confirm and pay ${formatCredits(quote.total)}`}
             </button>

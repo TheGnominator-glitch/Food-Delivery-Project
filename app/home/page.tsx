@@ -5,10 +5,9 @@ import { useRequireUser } from "@/hooks/useRequireUser";
 import { LoadingScreen } from "@/components/LoadingScreen";
 import { firstName, formatCredits } from "@/lib/format";
 
-const buttonClass =
-  "mt-3 block rounded-lg bg-leaf px-4 py-3 text-center font-semibold text-white outline-none hover:bg-leaf/90 focus-visible:ring-4 focus-visible:ring-mango/50";
+const buttonClass = "btn mt-3 block px-4 py-3";
 
-// Home (placeholder look): greets the user and shows the Restaurants, Account and Orders buttons (system flow line 5)
+// Home: greets the user and shows the Restaurants, Account and Orders buttons (system flow line 5)
 export default function HomePage() {
   // FR5: requires a logged-in user
   const user = useRequireUser();
@@ -17,12 +16,11 @@ export default function HomePage() {
     return <LoadingScreen />;
   }
 
-
   return (
-    <main className="min-h-dvh px-6 py-12 sm:py-20">
+    <main className="px-6 py-8 sm:py-12">
       <div className="mx-auto max-w-md">
-        <p className="text-2xl font-extrabold tracking-tight text-leaf">foodie</p>
-        <h1 className="mt-10 text-3xl font-bold text-ink">Hi, {firstName(user.name)}</h1>
+        {/* The logo is in the top bar, so the page opens with the greeting */}
+        <h1 className="text-3xl font-bold text-ink">Hi, {firstName(user.name)}</h1>
         <p className="mt-2 text-ink/70">You have {formatCredits(user.creditBalance)}.</p>
 
         <div className="mt-5">

@@ -24,7 +24,7 @@ const DISCORD_RESULT: Record<string, { ok: boolean; text: string }> = {
   unavailable: { ok: false, text: "Discord notifications are not set up yet." },
 };
 
-// Account page (placeholder look): FR6, FR7, FR21, FR32-FR34, FR36
+// Account page: FR6, FR7, FR21, FR32-FR34, FR36
 export default function AccountPage() {
   // FR5: requires a logged-in user; system flow line 12: the profile is fetched when the page loads
   const user = useRequireUser();
@@ -168,7 +168,7 @@ function AccountView({ initialUser }: { initialUser: CurrentUser }) {
   }
 
   return (
-    <main className="min-h-dvh px-6 py-12 sm:py-20">
+    <main className="px-6 py-8 sm:py-12">
       <div className="mx-auto max-w-md">
         <Link href="/home" className="text-sm text-ink/70 underline">
           Back to home
@@ -223,7 +223,7 @@ function AccountView({ initialUser }: { initialUser: CurrentUser }) {
           />
 
           {message && (
-            <p role={message.ok ? "status" : "alert"} className={message.ok ? "text-leaf" : "text-danger"}>
+            <p role={message.ok ? "status" : "alert"} className={message.ok ? "text-brand" : "text-danger"}>
               {message.text}
             </p>
           )}
@@ -231,7 +231,7 @@ function AccountView({ initialUser }: { initialUser: CurrentUser }) {
           <button
             type="submit"
             disabled={saving || changeCount === 0}
-            className="w-full rounded-lg bg-leaf px-4 py-3 font-semibold text-white outline-none hover:bg-leaf/90 focus-visible:ring-4 focus-visible:ring-mango/50 disabled:opacity-60"
+            className="btn w-full px-4 py-3"
           >
             {saving ? "Saving…" : "Save changes"}
           </button>
@@ -240,7 +240,7 @@ function AccountView({ initialUser }: { initialUser: CurrentUser }) {
         {/* FR34, FR36: notifications go through Discord: the preference, changeable at any time, and the link */}
         <h2 className="mt-10 text-xl font-bold text-ink">Notifications</h2>
         {discordResult && (
-          <p role={discordResult.ok ? "status" : "alert"} className={`mt-2 ${discordResult.ok ? "text-leaf" : "text-danger"}`}>
+          <p role={discordResult.ok ? "status" : "alert"} className={`mt-2 ${discordResult.ok ? "text-brand" : "text-danger"}`}>
             {discordResult.text}
           </p>
         )}
@@ -250,7 +250,7 @@ function AccountView({ initialUser }: { initialUser: CurrentUser }) {
             checked={optInPending ?? user.notifyOptIn}
             disabled={optInPending !== null}
             onChange={(e) => toggleOptIn(e.target.checked)}
-            className="mt-1 size-4 accent-leaf"
+            className="mt-1 size-4 accent-brand"
           />
           <span className="text-ink">Send me order updates on Discord</span>
         </label>
@@ -260,7 +260,7 @@ function AccountView({ initialUser }: { initialUser: CurrentUser }) {
           </p>
         )}
         {user.discordUsername !== null ? (
-          <div className="mt-3 flex items-center justify-between gap-3 rounded-lg border border-line px-4 py-3">
+          <div className="mt-3 flex items-center justify-between gap-3 border border-line px-4 py-3">
             <span className="text-ink">
               Connected to Discord{user.discordUsername && <> as <span className="font-semibold">{user.discordUsername}</span></>}
             </span>
@@ -268,13 +268,13 @@ function AccountView({ initialUser }: { initialUser: CurrentUser }) {
               type="button"
               onClick={disconnectDiscord}
               disabled={disconnecting}
-              className="rounded-lg border border-line px-3 py-2 text-sm font-medium text-ink outline-none hover:bg-mist focus-visible:ring-4 focus-visible:ring-mango/50 disabled:opacity-60"
+              className="btn px-3 py-2 text-sm"
             >
               {disconnecting ? "Disconnecting…" : "Disconnect"}
             </button>
           </div>
         ) : (
-          <div className="mt-3 rounded-lg border border-line px-4 py-3">
+          <div className="mt-3 border border-line px-4 py-3">
             <p className="text-ink/70">
               {user.notifyOptIn
                 ? "Connect your Discord account to start receiving updates."
@@ -283,7 +283,7 @@ function AccountView({ initialUser }: { initialUser: CurrentUser }) {
             {/* A full page load, since it continues on Discord's own page */}
             <a
               href="/api/discord/connect?returnTo=/account"
-              className="mt-3 inline-block rounded-lg bg-leaf px-3 py-2 text-sm font-semibold text-white outline-none hover:bg-leaf/90 focus-visible:ring-4 focus-visible:ring-mango/50"
+              className="btn mt-3 px-3 py-2 text-sm"
             >
               Connect Discord
             </a>
@@ -296,13 +296,13 @@ function AccountView({ initialUser }: { initialUser: CurrentUser }) {
         )}
 
         {/* FR19, FR21 (system flow line 47): balance, and Buy credits returns here afterwards (line 45) */}
-        <div className="mt-8 flex items-center justify-between gap-3 rounded-lg border border-line px-4 py-3">
+        <div className="mt-8 flex items-center justify-between gap-3 border border-line px-4 py-3">
           <span className="text-ink">
             Balance: <span className="font-semibold">{formatCredits(user.creditBalance)}</span>
           </span>
           <Link
             href="/credits?returnTo=/account"
-            className="rounded-lg border border-leaf px-3 py-2 text-sm font-semibold text-leaf outline-none hover:bg-mist focus-visible:ring-4 focus-visible:ring-mango/50"
+            className="btn px-3 py-2 text-sm"
           >
             Buy credits
           </Link>
@@ -317,7 +317,7 @@ function AccountView({ initialUser }: { initialUser: CurrentUser }) {
           type="button"
           onClick={logOut}
           disabled={loggingOut}
-          className="mt-10 rounded-lg border border-line px-4 py-2.5 font-medium text-ink outline-none hover:bg-mist focus-visible:ring-4 focus-visible:ring-mango/50 disabled:opacity-60"
+          className="btn mt-10 px-4 py-2.5"
         >
           {loggingOut ? "Logging out…" : "Log out"}
         </button>

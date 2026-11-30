@@ -75,5 +75,6 @@ export function DeliveryMap({
     mapRef.current?.panTo([point.lat, point.lng]);
   }, [point.lat, point.lng]);
 
-  return <div ref={containerRef} className={`${fixed ? "h-40" : "h-64"} w-full overflow-hidden rounded-lg border border-line`} />;
+  // isolate: Leaflet's layers use high z-indexes, so the map keeps them to itself and never covers the top bar or banner
+  return <div ref={containerRef} className={`${fixed ? "h-40" : "h-64"} isolate w-full overflow-hidden border border-line`} />;
 }
