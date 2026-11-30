@@ -10,7 +10,12 @@ const dbConfig = {
 // NFR1: the website and the timer share a pool of open connections instead of opening a new one for every
 // request. Connections open as needed (up to 10), close after a minute unused, and a request waits at most
 // 10 seconds for a free one. The pool opens no connection when it is created, so it can start while Oracle is down.
-const POOL_SETTINGS = { poolAlias: "foodie", poolMin: 0, poolMax: 10, poolIncrement: 1, poolTimeout: 60, queueTimeout: 10000 };
+// Opening a connection gives up after 5 seconds to reach Oracle's address, or 8 in all, so when Oracle cannot be
+// reached the log names the address that failed instead of only saying the 10-second wait ran out.
+const POOL_SETTINGS = {
+  poolAlias: "foodie", poolMin: 0, poolMax: 10, poolIncrement: 1, poolTimeout: 60, queueTimeout: 10000,
+  transportConnectTimeout: 5, connectTimeout: 8,
+};
 
 // Kept on globalThis so hot reloading in development reuses the same pool instead of opening another
 const globalForDb = globalThis as unknown as { foodiePool?: Promise<Pool> };
