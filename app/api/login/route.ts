@@ -5,9 +5,12 @@ import { queueAccountMessage } from "@/lib/notificationRepository";
 import { createSession, SESSION_COOKIE, sessionCookieOptions } from "@/lib/session";
 import { checkRateLimit, getClientIp } from "@/lib/rateLimit";
 
-// NFR4: at most 5 login attempts per IP per hour (separate from signup)
-const LOGIN_LIMIT = 5;
+// NFR4: at most 60 login attempts per IP per hour (separate from signup; a room of phones on one Wi-Fi shares an
+// address), and at most 10 per email every 15 minutes from any address, so one account cannot be guessed at
+const LOGIN_LIMIT = 60;
 const LOGIN_WINDOW_MS = 60 * 60 * 1000;
+const LOGIN_EMAIL_LIMIT = 10;
+const LOGIN_EMAIL_WINDOW_MS = 15 * 60 * 1000;
 
 // FR3: one message for every failed login, so the form cannot reveal which emails exist
 const INVALID = "Invalid email or password";
@@ -61,6 +64,18 @@ export async function POST(request: NextRequest) {
       return NextResponse.json(
         { error: "Email and password are required" },
         { status: 400 }
+      );
+    }
+
+    // NFR4: the per-email limit (case does not matter, as for logging in)
+    const emailRate = checkRateLimit(`login-email:${email.toLowerCase()}`, LOGIN_EMAIL_LIMIT, LOGIN_EMAIL_WINDOW_MS);
+    if (!emailRate.allowed) {
+      return NextResponse.json(
+        { error: "Too many login attempts for this email. Please try again later." },
+        {
+          status: 429,
+          headers: { "Retry-After": String(emailRate.retryAfterSeconds) },
+        }
       );
     }
 

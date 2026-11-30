@@ -43,8 +43,8 @@ function check(id: string, path: string, reply: { status: number; message: strin
 async function main() {
   console.log("\nException paths (Oracle must be stopped)");
 
-  // FR3: login, path 6
-  check("CP-L-06", "POST /api/login: user lookup throws -> 500",
+  // FR3: login, path 7
+  check("CP-L-07", "POST /api/login: user lookup throws -> 500",
     await call("POST", "/api/login", { body: { email: "outage@whitebox.test", password: "Passw0rd!x" } }),
     "Something went wrong logging in");
 

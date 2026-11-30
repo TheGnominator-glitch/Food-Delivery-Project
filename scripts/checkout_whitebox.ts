@@ -1,5 +1,5 @@
 // FR18-FR20, FR23-FR25, FR28: white-box tests for checkout, one test per basis path of each graph:
-// GET /api/checkout (V(G) = 6), POST /api/checkout (11), placeOrder (9), loadCart (6) and planDelivery (3).
+// GET /api/checkout (V(G) = 6), POST /api/checkout (12), placeOrder (9), loadCart (6) and planDelivery (3).
 // Graphs: "diagrams/cfg/checkout routes.png" and "checkout logic.png"
 // Paths that need the database to fail are checked by scripts/outage_check.ts.
 // Needs the dev server running and the seed loaded. Run: npx tsx scripts/checkout_whitebox.ts
@@ -12,6 +12,7 @@ import { planDelivery } from "../lib/geo";
 const BASE = "http://localhost:3000";
 const POINT = { lat: 4.809243, lng: -75.760298 }; // Nori Sushi Bar's spot, in the west cluster
 const COORDINATES = "lat and lng must be valid coordinates, sent together";
+const OUTSIDE_AREA = "We only deliver within 15 km of Plaza de Bolívar in Pereira. Move the pin closer.";
 
 let passed = 0;
 let failed = 0;
@@ -157,7 +158,7 @@ async function main() {
       `${show(quote)} ${JSON.stringify(quote.data).slice(0, 120)}`);
 
     // ---------------- POST /api/checkout ----------------
-    console.log("\nPOST /api/checkout (V(G) = 11)");
+    console.log("\nPOST /api/checkout (V(G) = 12)");
     const a = await register();
     const b = await register();
     await add(a.token, limonada.id);
@@ -169,20 +170,23 @@ async function main() {
       is(await call("POST", "/api/checkout", { raw: '{"lat":', token: a.token }), 400, "Request body is not valid JSON"));
     check("CP-CO-04", "D4(T) -> R4: body [] -> 400", is(await pay(a.token, []), 400, "Request body must be a JSON object"));
     check("CP-CO-05", "D5(T) -> R5: lat 91 -> 400", is(await pay(a.token, { lat: 91, lng: POINT.lng, expectedTotal: aTotal }), 400, COORDINATES));
-    check("CP-CO-06", 'D6(T) -> R6: expectedTotal "10" (text) -> 400',
+    // FR28 (service area): a valid point, but 20 km from Plaza de Bolívar
+    check("CP-CO-06", "D6(T) -> R6: a point 20 km away -> 400, nothing charged",
+      is(await pay(a.token, { lat: 4.993197, lng: -75.696111, expectedTotal: aTotal }), 400, OUTSIDE_AREA) && (await ordersOf(a.id)) === 0);
+    check("CP-CO-07", 'D7(T) -> R7: expectedTotal "10" (text) -> 400',
       is(await pay(a.token, { ...POINT, expectedTotal: String(aTotal) }), 400, "expectedTotal must be the total shown on the page"));
-    check("CP-CO-08", "S1(F) S2(T) -> R8: empty cart -> 409",
+    check("CP-CO-09", "S1(F) S2(T) -> R9: empty cart -> 409",
       is(await pay(b.token, { ...POINT, expectedTotal: 0 }), 409, "Your cart is empty"));
     const changed = await pay(a.token, { ...POINT, expectedTotal: aTotal + 1 });
-    check("CP-CO-09", "S3(T) -> R9: a different total -> 409, with the real total",
+    check("CP-CO-10", "S3(T) -> R10: a different total -> 409, with the real total",
       is(changed, 409, "Prices changed. Please review your order before paying.") && changed.data.total === aTotal, show(changed));
-    check("CP-CO-10", "S4(T) -> R10: balance 0 -> 402", is(await pay(a.token, { ...POINT, expectedTotal: aTotal }), 402, "Not enough credits"));
+    check("CP-CO-11", "S4(T) -> R11: balance 0 -> 402", is(await pay(a.token, { ...POINT, expectedTotal: aTotal }), 402, "Not enough credits"));
     await setBalance(a.id, 500);
     const placed = await pay(a.token, { ...POINT, expectedTotal: aTotal });
-    check("CP-CO-11", "S1-S4(F) -> R11: everything valid -> 201",
+    check("CP-CO-12", "S1-S4(F) -> R12: everything valid -> 201",
       is(placed, 201, "Order placed") && placed.data.creditBalance === 500 - aTotal, show(placed));
     await add(a.token, limonada.id);
-    check("CP-CO-07", "S1(T) -> R7: an order still in progress -> 409",
+    check("CP-CO-08", "S1(T) -> R8: an order still in progress -> 409",
       is(await pay(a.token, { ...POINT, expectedTotal: await quoteTotal(a.id) }), 409, "You already have an order in progress"));
 
     // ---------------- placeOrder ----------------

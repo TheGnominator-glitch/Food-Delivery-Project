@@ -133,6 +133,18 @@ async function main() {
       tokenOf(second) !== tokenOf(valid) && meFirst.status === 200 && meSecond.status === 200,
       `${meFirst.status} / ${meSecond.status}`);
 
+    // NFR4: one email's own limit, Open -> Blocked, whichever address the attempts come from
+    const target = `tst${rand().toLowerCase()}@blackbox.test`;
+    let emailOpen = true;
+    for (let i = 1; i <= 10; i++) {
+      if ((await login(target, "WrongPass1!")).status === 429) emailOpen = false;
+    }
+    check("ST-L-3", "10 attempts for one email, from 10 addresses, stay in Open", emailOpen, "blocked early");
+    const eleventh = await login(target, "WrongPass1!");
+    check("ST-L-4", "the 11th attempt for that email moves to Blocked (429)", eleventh.status === 429, `${eleventh.status}`);
+    const others = await login(user.email, user.password);
+    check("ST-L-5", "another email is unaffected", others.status === 200, `${others.status}`);
+
     // ---- 5. Error guessing ----
     console.log("\n5. Error guessing");
     const injection = await login("' OR '1'='1", "' OR '1'='1");

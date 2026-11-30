@@ -4,13 +4,18 @@ import { emailExists, idExists, createUser } from "@/lib/userRepository";
 import { checkRateLimit, getClientIp } from "@/lib/rateLimit";
 import { queueAccountMessage } from "@/lib/notificationRepository";
 import { createSession, SESSION_COOKIE, sessionCookieOptions } from "@/lib/session";
-import { isLatitude, isLongitude, toStoredPrecision } from "@/lib/geo";
+import { isInServiceArea, isLatitude, isLongitude, OUTSIDE_SERVICE_AREA, toStoredPrecision } from "@/lib/geo";
 // NFR5 formats and the column lengths, shared with profile editing (FR6)
 import { EMAIL_REGEX, PHONE_REGEX, MAX_LENGTH as MAX, isBlank } from "@/lib/accountRules";
 
-// NFR4: at most 5 signup attempts per IP per hour
-const SIGNUP_LIMIT = 5;
+// NFR4: at most 30 signup attempts per IP per hour (a room of phones on one Wi-Fi shares an address)
+const SIGNUP_LIMIT = 30;
 const SIGNUP_WINDOW_MS = 60 * 60 * 1000;
+
+// FR2: the answers for an email or national ID that is already registered
+const EMAIL_EXISTS = "An account with this email already exists. Log in instead.";
+const ID_EXISTS = "National ID already exists";
+const TAKEN = { "email-taken": EMAIL_EXISTS, "id-taken": ID_EXISTS };
 
 // FR1: POST /api/signup creates an account
 export async function POST(request: NextRequest) {
@@ -113,36 +118,41 @@ export async function POST(request: NextRequest) {
       );
     }
 
+    // FR1, FR28: Checkout starts at the address, so it must be inside the service area too
+    const addressPoint = toStoredPrecision({ lat: addressLat, lng: addressLng });
+    if (!isInServiceArea(addressPoint)) {
+      return NextResponse.json({ error: OUTSIDE_SERVICE_AREA }, { status: 400 });
+    }
+
     // FR2: reject an email that already exists, telling the user to log in (system flow); emails are stored lowercase so case cannot create a duplicate
     const normalizedEmail = String(email).toLowerCase();
     if (await emailExists(normalizedEmail)) {
-      return NextResponse.json(
-        { error: "An account with this email already exists. Log in instead." },
-        { status: 409 }
-      );
+      return NextResponse.json({ error: EMAIL_EXISTS }, { status: 409 });
     }
 
     // FR2: reject a national ID that already exists
     if (await idExists(id)) {
-      return NextResponse.json(
-        { error: "National ID already exists" },
-        { status: 409 }
-      );
+      return NextResponse.json({ error: ID_EXISTS }, { status: 409 });
     }
 
     // NFR3: store only a bcrypt hash of the password
     const passwordHash = await bcrypt.hash(password, 10);
 
     // FR1, FR34, FR35: create the account; opting in is optional
-    await createUser({
+    const created = await createUser({
       id,
       name,
       email: normalizedEmail,
       passwordHash,
       phone,
-      addressPoint: toStoredPrecision({ lat: addressLat, lng: addressLng }),
+      addressPoint,
       notifyOptIn: notifyOptIn === true,
     });
+
+    // FR2: another signup with the same email or ID got in between the checks above and this one
+    if (created !== "created") {
+      return NextResponse.json({ error: TAKEN[created] }, { status: 409 });
+    }
 
     // FR4, NFR9: queue the welcome message (only queued if they opted in); a failure here never blocks signup
     await queueAccountMessage(id, "signup").catch((err) => console.error("Could not queue the signup message:", err));

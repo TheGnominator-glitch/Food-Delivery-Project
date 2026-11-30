@@ -143,6 +143,10 @@ async function main() {
     check("EP-CO-4", "latitude 91 -> 400", badPoint.status === 400, `${badPoint.status}`);
     const noTotal = await call("POST", "/api/checkout", { body: { ...AT_NORI }, token: u3.token });
     check("EP-CO-5", "no expectedTotal -> 400", noTotal.status === 400, `${noTotal.status}`);
+    // FR28 (service area): Foodie only delivers within 15 km of Plaza de Bolívar
+    const manizales = await pay(u3.token, 10, { lat: 5.068889, lng: -75.517222 });
+    check("EP-CO-7", "a delivery point in Manizales (35 km away) -> 400, nothing charged",
+      manizales.status === 400 && (await ordersOf(u3.id)) === 0 && (await balanceOf(u3.token)) === 300, `${manizales.status}`);
     const q3 = await quote(u3.token);
     check("EP-CO-6", "two restaurants -> one driver, farthest first; 1.943 km = 5 credits, 21 min; total adds up",
       q3.pickups.map((p) => p.name).join(" > ") === "Horno Matecaña > Nori Sushi Bar" &&
@@ -176,6 +180,18 @@ async function main() {
     check("BV-CO-5", "latitude 90 -> accepted", lat90.status === 200, `${lat90.status}`);
     const lat90plus = await call("GET", `/api/checkout?lat=90.000001&lng=${AT_NORI.lng}`, { token: u6.token });
     check("BV-CO-6", "latitude 90.000001 -> 400", lat90plus.status === 400, `${lat90plus.status}`);
+
+    // FR28 (service area): the pin just inside and just outside 15 km of Plaza de Bolívar
+    const uArea = await register();
+    await add(uArea.token, noriItem);
+    await setBalance(uArea.id, 300);
+    const OUT_15_01 = { lat: 4.948321, lng: -75.696111 };
+    const IN_14_99 = { lat: 4.948141, lng: -75.696111 };
+    const outside = await pay(uArea.token, (await quote(uArea.token, OUT_15_01)).total, OUT_15_01);
+    check("BV-CO-7", "delivery point 15.01 km from Plaza de Bolívar (just outside) -> 400, nothing charged",
+      outside.status === 400 && (await ordersOf(uArea.id)) === 0, `${outside.status}`);
+    const inside = await pay(uArea.token, (await quote(uArea.token, IN_14_99)).total, IN_14_99);
+    check("BV-CO-8", "delivery point 14.99 km away (just inside) -> 201", inside.status === 201, `${inside.status} ${JSON.stringify(inside.data)}`);
 
     // ---- 3. Decision table: rules covered by the cases above and below ----
     // Conditions: an order in progress / cart has items / total unchanged / enough credits

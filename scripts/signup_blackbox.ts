@@ -1,4 +1,4 @@
-// Black-box tests for POST /api/signup (FR1, FR2, FR34, NFR4, NFR5) using the five techniques
+// Black-box tests for POST /api/signup (FR1, FR2, FR28, FR34, NFR4, NFR5) using the five techniques
 // Needs the dev server running. Run: npx tsx scripts/signup_blackbox.ts
 import dotenv from "dotenv";
 dotenv.config({ path: ".env.local", quiet: true });
@@ -87,17 +87,19 @@ async function main() {
     await expectStatus("EP-5", "email already registered", validBody({ email: existing.email }), 409);
     // FR1, FR28 (schema change 006): the address must come with its pin on the map
     await expectStatus("EP-6", "address without its pin on the map", validBody({ addressLat: undefined, addressLng: undefined }), 400);
+    // FR28 (service area): Foodie only delivers within 15 km of Plaza de Bolívar
+    await expectStatus("EP-7", "address pin in Manizales (35 km away)", validBody({ addressLat: 5.068889, addressLng: -75.517222 }), 400);
 
     // 2. Boundary value analysis (NFR5): values at the edges of each limit
-    console.log("\n2. Boundary value analysis (phone: 7-15 digits, name: up to 120)");
+    console.log("\n2. Boundary value analysis (phone: 7-15 digits, name: up to 120, pin: up to 15 km from Plaza de Bolívar)");
 
     await expectStatus("BV-1", "6 digits (just below minimum)", validBody({ phone: "123456" }), 400);
     await expectStatus("BV-2", "7 digits (minimum)", validBody({ phone: "1234567" }), 201);
     await expectStatus("BV-3", "15 digits (maximum)", validBody({ phone: "1".repeat(15) }), 201);
     await expectStatus("BV-4", "16 digits (just above maximum)", validBody({ phone: "1".repeat(16) }), 400);
     await expectStatus("BV-5", "name of 121 characters (just above the 120 maximum)", validBody({ name: "A".repeat(121) }), 400);
-    await expectStatus("BV-6", "pin latitude 90 (the maximum)", validBody({ addressLat: 90 }), 201);
-    await expectStatus("BV-7", "pin latitude 90.000001 (just above)", validBody({ addressLat: 90.000001 }), 400);
+    await expectStatus("BV-6", "pin 14.99 km north of Plaza de Bolívar (just inside)", validBody({ addressLat: 4.948141, addressLng: -75.696111 }), 201);
+    await expectStatus("BV-7", "pin 15.01 km north (just outside)", validBody({ addressLat: 4.948321, addressLng: -75.696111 }), 400);
 
     // 3. Decision table (FR1, FR2): each combination of conditions has one outcome
     console.log("\n3. Decision table (signup rules)");
@@ -115,14 +117,14 @@ async function main() {
 
     const ip = nextIp();
     let allOpen = true;
-    for (let i = 1; i <= 5; i++) {
+    for (let i = 1; i <= 30; i++) {
       const res = await post({}, { ip });
       if (res.status === 429) allOpen = false;
     }
-    check("ST-1", "attempts 1-5 stay in Open", "none blocked", allOpen ? "none blocked" : "blocked early");
+    check("ST-1", "attempts 1-30 stay in Open", "none blocked", allOpen ? "none blocked" : "blocked early");
 
     const sixth = await post({}, { ip });
-    check("ST-2", "6th attempt moves to Blocked", "429", String(sixth.status));
+    check("ST-2", "31st attempt moves to Blocked", "429", String(sixth.status));
 
     const seventh = await post({}, { ip });
     check("ST-3", "further attempts stay Blocked", "429", String(seventh.status));
@@ -174,6 +176,11 @@ async function main() {
     // FR1: a name made only of spaces counts as missing (rule added with the Account module)
     const blankName = await post(validBody({ name: "   " }));
     check("EG-6", "a name of only spaces", "400", String(blankName.status));
+
+    // NFR4: a blocked visitor puts a made-up address in front of its own, as a faked x-forwarded-for would;
+    // the tunnel adds the real address last, and only the last one counts
+    const faked = await post({}, { ip: `203.0.113.${1 + Math.floor(Math.random() * 250)}, ${ip}` });
+    check("EG-7", "a blocked visitor adding a made-up address in front of its own", "429", String(faked.status));
   } finally {
     await cleanup();
     await db.close();

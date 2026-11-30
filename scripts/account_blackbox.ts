@@ -185,17 +185,20 @@ async function main() {
     console.log("\n2. Boundary value analysis (FR6, FR28)");
     check("BV-AC-1", "name of 120 characters -> accepted", (await patch({ name: "N".repeat(120) })).status === 200);
     check("BV-AC-2", "name of 121 characters -> 400", (await patch({ name: "N".repeat(121) })).status === 400);
-    check("BV-AC-3", "pin latitude 90 (the maximum) -> accepted", (await patch({ addressLat: 90, addressLng: -75.69 })).status === 200);
-    check("BV-AC-4", "pin latitude 90.000001 (just above) -> 400",
-      (await patch({ addressLat: 90.000001, addressLng: -75.69 })).status === 400);
+    // FR28 (service area): up to 15 km from Plaza de Bolívar, checked north and west
+    check("BV-AC-3", "pin 14.99 km north of Plaza de Bolívar (just inside) -> accepted",
+      (await patch({ addressLat: 4.948141, addressLng: -75.696111 })).status === 200);
+    check("BV-AC-4", "pin 15.01 km north (just outside) -> 400",
+      (await patch({ addressLat: 4.948321, addressLng: -75.696111 })).status === 400);
     check("BV-AC-5", "phone of 7 digits -> accepted", (await patch({ phone: "3001234" })).status === 200);
     check("BV-AC-6", "phone of 6 digits -> 400", (await patch({ phone: "300123" })).status === 400);
     check("BV-AC-7", "phone of 15 digits -> accepted", (await patch({ phone: "+573001234567890" })).status === 200);
     check("BV-AC-8", "phone of 16 digits -> 400", (await patch({ phone: "+5730012345678901" })).status === 400);
     check("BV-AC-9", "order id 0 -> 400", (await details(0)).status === 400);
-    check("BV-AC-10", "pin longitude -180 (the minimum) -> accepted", (await patch({ addressLat: 4.81, addressLng: -180 })).status === 200);
-    check("BV-AC-11", "pin longitude -180.000001 (just below) -> 400",
-      (await patch({ addressLat: 4.81, addressLng: -180.000001 })).status === 400);
+    check("BV-AC-10", "pin 14.99 km west of Plaza de Bolívar (just inside) -> accepted",
+      (await patch({ addressLat: 4.813333, addressLng: -75.831396 })).status === 200);
+    check("BV-AC-11", "pin 15.01 km west (just outside) -> 400",
+      (await patch({ addressLat: 4.813333, addressLng: -75.831577 })).status === 400);
 
     // ------------------------------------------------------------------------------------------------
     console.log("\n3. Decision table (FR6, FR32, FR33)");

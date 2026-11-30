@@ -6,7 +6,7 @@ import { useRouter } from "next/navigation";
 import { useRequireUser } from "@/hooks/useRequireUser";
 import { DeliveryMap } from "@/components/DeliveryMap";
 import { CART_CHANGED_EVENT, DEFAULT_DELIVERY_POINT } from "@/lib/constants";
-import type { Point } from "@/lib/geo";
+import { isInServiceArea, OUTSIDE_SERVICE_AREA, type Point } from "@/lib/geo";
 import { LoadingScreen } from "@/components/LoadingScreen";
 import { formatCredits } from "@/lib/format";
 
@@ -43,7 +43,8 @@ export default function CheckoutPage() {
   const [chosen, setChosen] = useState<Point | null>(null);
   const [devicePoint, setDevicePoint] = useState<Point | null>(null);
   const point = chosen ?? savedPin ?? devicePoint;
-  const [located, setLocated] = useState(true);
+  // Without a saved pin: whether the browser's location was used, missing, or outside the service area
+  const [deviceStart, setDeviceStart] = useState<"used" | "none" | "outside">("used");
   const [locating, setLocating] = useState(false);
   const [quote, setQuote] = useState<Quote | null>(null);
   const [reload, setReload] = useState(0);
@@ -54,20 +55,25 @@ export default function CheckoutPage() {
   const [error, setError] = useState("");
 
   // FR28: without a saved address pin, start at the browser's location, or at the city center if there is none
+  // or it is outside the service area
   const hasSavedPin = savedPin !== null;
   useEffect(() => {
     if (!user || hasSavedPin) return;
-    const fallback = () => {
-      setLocated(false);
+    const fallback = (why: "none" | "outside") => {
+      setDeviceStart(why);
       setDevicePoint(DEFAULT_DELIVERY_POINT);
     };
     if (!("geolocation" in navigator)) {
-      setTimeout(fallback, 0);
+      setTimeout(() => fallback("none"), 0);
       return;
     }
     navigator.geolocation.getCurrentPosition(
-      (pos) => setDevicePoint({ lat: pos.coords.latitude, lng: pos.coords.longitude }),
-      fallback,
+      (pos) => {
+        const here = { lat: pos.coords.latitude, lng: pos.coords.longitude };
+        if (isInServiceArea(here)) setDevicePoint(here);
+        else fallback("outside");
+      },
+      () => fallback("none"),
       { enableHighAccuracy: true, timeout: 10000 }
     );
   }, [user, hasSavedPin]);
@@ -120,7 +126,7 @@ export default function CheckoutPage() {
 
   // FR20, FR23: Confirm and pay
   async function confirmAndPay() {
-    if (!point || !quote) return;
+    if (!point || !quote || !isInServiceArea(point)) return;
     setPaying(true);
     setError("");
     try {
@@ -152,6 +158,9 @@ export default function CheckoutPage() {
   if (!user || !point || (!quote && !quoteError && !error)) {
     return <LoadingScreen />;
   }
+
+  // FR28: whether the pin is outside the service area right now
+  const outside = !isInServiceArea(point);
 
   return (
     <main className="px-6 py-8 sm:py-12">
@@ -192,11 +201,7 @@ export default function CheckoutPage() {
             <section className="mt-6">
               <h2 className="text-lg font-semibold text-ink">Delivery point</h2>
               <p className="mt-1 text-sm text-ink/70">
-                {hasSavedPin
-                  ? "The pin starts at your saved address. Move it to deliver somewhere else, for this order only."
-                  : located
-                    ? "Drag the pin, or tap the map, to set exactly where to deliver. Save your address on the map in Account to start there next time."
-                    : "We could not get your location. Move the pin to where we should deliver."}
+                {hasSavedPin ? "The pin starts at your saved address. Move it to deliver somewhere else, for this order only." : DEVICE_HINT[deviceStart]}
               </p>
               <div className="mt-3">
                 <DeliveryMap point={point} onChange={choosePoint} />
@@ -220,6 +225,12 @@ export default function CheckoutPage() {
                   {locating ? "Finding you…" : "Use my current location"}
                 </button>
               </div>
+              {/* FR28: orders only go inside the service area, so Pay waits until the pin is back inside */}
+              {outside && (
+                <p role="alert" className="mt-2 text-sm text-danger">
+                  {OUTSIDE_SERVICE_AREA}
+                </p>
+              )}
             </section>
 
             {/* FR15, FR23: every item, from every restaurant */}
@@ -259,7 +270,7 @@ export default function CheckoutPage() {
             <button
               type="button"
               onClick={confirmAndPay}
-              disabled={paying}
+              disabled={paying || outside}
               className="btn mt-8 w-full py-3"
             >
               {paying ? "Placing order…" : `Confirm and pay ${formatCredits(quote.total)}`}
@@ -270,6 +281,13 @@ export default function CheckoutPage() {
     </main>
   );
 }
+
+// FR28: the hint above the map when there is no saved address pin, for each way the pin can start
+const DEVICE_HINT = {
+  used: "Drag the pin, or tap the map, to set exactly where to deliver. Save your address on the map in Account to start there next time.",
+  none: "We could not get your location. Move the pin to where we should deliver.",
+  outside: "You seem to be outside our delivery area, so the pin starts at Plaza de Bolívar. Move it to where we should deliver in Pereira.",
+};
 
 // FR18: one line of the totals
 function Row({ label, value, strong = false }: { label: string; value: string; strong?: boolean }) {

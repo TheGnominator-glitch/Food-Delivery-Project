@@ -26,6 +26,10 @@ export const MINUTES_PER_KM = 3;
 // FR28: where the Checkout pin starts when the browser cannot give a location (Plaza de Bolívar, Pereira)
 export const DEFAULT_DELIVERY_POINT = { lat: 4.813333, lng: -75.696111 };
 
+// FR1, FR28: the service area. Foodie only delivers within this distance of Plaza de Bolívar, which covers every
+// restaurant (the farthest is 13.5 km away), Dosquebradas and Cerritos
+export const SERVICE_AREA_RADIUS_KM = 15;
+
 // FR26: the order statuses, in order (the same values as the CHECK constraint on orders.status)
 export const ORDER_STATUSES = ["Placed", "Driver Assigned", "On the way", "Delivered"] as const;
 export type OrderStatus = (typeof ORDER_STATUSES)[number];

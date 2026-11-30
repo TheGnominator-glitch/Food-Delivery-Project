@@ -8,6 +8,7 @@ import { TIMER_TICK_MS } from "../lib/constants";
 import { runTick, simulationSpeed } from "../lib/orderTimer";
 import { runNotifications } from "../lib/notifier";
 import { discordConfig } from "../lib/discord";
+import { closePool, enablePool } from "../lib/db";
 
 let stopping = false;
 process.on("SIGINT", () => {
@@ -20,6 +21,8 @@ const sleep = (ms: number) => new Promise((resolve) => setTimeout(resolve, ms));
 const time = () => new Date().toLocaleTimeString();
 
 async function main() {
+  // NFR1: the timer runs all day, so it reuses pooled connections instead of opening new ones every tick
+  enablePool();
   const speed = simulationSpeed();
   console.log(`Order timer running: a tick every ${TIMER_TICK_MS / 1000} s, at ${speed}x speed. Ctrl+C stops it.`);
   // FR35, NFR6: without Discord settings the app works the same; messages simply wait in the queue
@@ -54,6 +57,7 @@ async function main() {
     // Ticks never overlap: the next one starts only after this one finished and the pause passed
     for (let waited = 0; waited < TIMER_TICK_MS && !stopping; waited += 250) await sleep(250);
   }
+  await closePool();
   console.log("Order timer stopped.");
 }
 

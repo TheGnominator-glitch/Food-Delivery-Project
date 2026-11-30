@@ -1,7 +1,7 @@
 import { NextRequest, NextResponse } from "next/server";
 import { SESSION_COOKIE, getSessionUserId } from "@/lib/session";
 import { getCheckoutQuote, placeOrder } from "@/lib/checkoutRepository";
-import { isLatitude, isLongitude, toStoredPrecision } from "@/lib/geo";
+import { isInServiceArea, isLatitude, isLongitude, OUTSIDE_SERVICE_AREA, toStoredPrecision } from "@/lib/geo";
 
 const badRequest = (error: string) => NextResponse.json({ error }, { status: 400 });
 const COORDINATES = "lat and lng must be valid coordinates, sent together";
@@ -56,12 +56,17 @@ export async function POST(request: NextRequest) {
     if (!isLatitude(lat) || !isLongitude(lng)) {
       return badRequest(COORDINATES);
     }
+    // FR28: orders only go inside the service area (GET still prices any point, so the page can show the figures)
+    const point = toStoredPrecision({ lat, lng });
+    if (!isInServiceArea(point)) {
+      return badRequest(OUTSIDE_SERVICE_AREA);
+    }
     // FR18: the total the page showed, so a price change is caught instead of charged
     if (typeof expectedTotal !== "number" || !Number.isFinite(expectedTotal) || expectedTotal < 0) {
       return badRequest("expectedTotal must be the total shown on the page");
     }
 
-    const result = await placeOrder(userId, toStoredPrecision({ lat, lng }), expectedTotal);
+    const result = await placeOrder(userId, point, expectedTotal);
     switch (result.outcome) {
       case "active-order":
         return NextResponse.json({ error: "You already have an order in progress" }, { status: 409 });

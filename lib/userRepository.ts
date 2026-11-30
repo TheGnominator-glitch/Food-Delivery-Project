@@ -37,8 +37,24 @@ export async function idExists(id: string): Promise<boolean> {
   });
 }
 
-// FR1, FR34: insert the account, storing the notification opt-in as 1 or 0
-export async function createUser(user: NewUser): Promise<void> {
+// FR1, FR2: what createUser did. Two signups with the same email or ID can both pass the route's checks
+// at the same moment; the database's own uniqueness rules then let only the first one in.
+export type CreateUserOutcome = "created" | "email-taken" | "id-taken";
+
+// FR1, FR2: create the account, answering with the duplicate (email or ID) instead of failing on one
+export async function createUser(user: NewUser): Promise<CreateUserOutcome> {
+  try {
+    await insertUser(user);
+    return "created";
+  } catch (err) {
+    if ((err as { errorNum?: number }).errorNum !== 1) throw err; // anything but ORA-00001 (unique constraint)
+    // FR2: the other signup's row is committed by now, so looking it up tells which rule stopped this one
+    return (await emailExists(user.email)) ? "email-taken" : "id-taken";
+  }
+}
+
+// FR1, FR34: the insert itself, storing the notification opt-in as 1 or 0
+async function insertUser(user: NewUser): Promise<void> {
   return withConnection(async (connection) => {
     await connection.execute(
       `INSERT INTO users (id, name, email, password_hash, phone, address_lat, address_lng, notify_opt_in)

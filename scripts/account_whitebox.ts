@@ -73,7 +73,8 @@ const MSG = {
   R13: "Invalid phone number format",
   R15: "notifyOptIn must be true or false",
   R17: "addressLat and addressLng must be valid coordinates, sent together",
-  R18: "An account with this email already exists",
+  R18: "We only deliver within 15 km of Plaza de Bolívar in Pereira. Move the pin closer.",
+  R19: "An account with this email already exists",
 };
 
 // One item of a test order: price and extra prices are what was "paid", on purpose not the menu's prices
@@ -186,7 +187,7 @@ async function main() {
     // ---------------------------------------------------------------- PATCH /api/me
     const patch = (body: unknown, token: string = A.token) => call("PATCH", "/api/me", { body, token });
 
-    console.log("\nPATCH /api/me (V(G) = 20)");
+    console.log("\nPATCH /api/me (V(G) = 21)");
     const enye = await patch({ name: "ñ".repeat(120) });
     check("CP-AC-01", 'D1(T) -> R1: 120 "ñ" pass the length check but are 240 bytes, Oracle refuses -> 500',
       is(enye, 500, MSG.R1), show(enye));
@@ -197,7 +198,7 @@ async function main() {
     check("CP-AC-05", "D5(T) -> R5: body {} -> 400", is(await patch({}), 400, MSG.R5));
 
     const p6 = await patch({ name: "Ana Whitebox" });
-    check("CP-AC-06", "baseline, name only: D6(T) D7-D8(F) D9,D12,D14,D16(F) D18-D19(F) -> 200",
+    check("CP-AC-06", "baseline, name only: D6(T) D7-D8(F) D9,D12,D14,D16(F) D19-D20(F) -> 200",
       p6.status === 200 && (p6.data.user as { name?: string })?.name === "Ana Whitebox" &&
         (await userRow(A.id)).name === "Ana Whitebox", show(p6));
     const newEmail = `tst${rand().toLowerCase()}@whitebox.test`;
@@ -226,18 +227,24 @@ async function main() {
     // FR6, FR28 (schema changes 006, 007): the address is a pin, stored with Oracle's 6 decimals
     const p17 = await patch({ name: "Ana Diecisiete", addressLat: 4.81512345, addressLng: -75.69456789 });
     const row17 = await userRow(A.id);
-    check("CP-AC-17", "D16(T) D17(F): name + pin -> 200, pin saved rounded to 6 decimals",
+    check("CP-AC-17", "D16(T) D17-D18(F): name + pin -> 200, pin saved rounded to 6 decimals",
       p17.status === 200 && row17.lat === 4.815123 && row17.lng === -75.694568 &&
         (p17.data.user as { addressLat?: number })?.addressLat === 4.815123, `${show(p17)} ${row17.lat},${row17.lng}`);
     const before18 = await userRow(A.id);
     const p18 = await patch({ addressLat: 4.82 });
     check("CP-AC-18", "D17(T) -> R17: only the latitude sent -> 400, pin unchanged",
       is(p18, 400, MSG.R17) && (await userRow(A.id)).lat === before18.lat, show(p18));
+    // FR28 (service area): a valid pin, but 20 km from Plaza de Bolívar
     const before19 = await userRow(A.id);
-    const p19 = await patch({ email: B.email });
-    check("CP-AC-19", "D18(T) -> R18: another account's email -> 409, nothing saved",
-      is(p19, 409, MSG.R18) && (await userRow(A.id)).email === before19.email, show(p19));
-    note("CP-AC-20", "D19(T) -> R19",
+    const p19 = await patch({ name: "Ana Diecinueve", addressLat: 4.993197, addressLng: -75.696111 });
+    const row19 = await userRow(A.id);
+    check("CP-AC-19", "D18(T) -> R18: a pin 20 km away -> 400, nothing saved (not even the name)",
+      is(p19, 400, MSG.R18) && row19.lat === before19.lat && row19.name === before19.name, show(p19));
+    const before20 = await userRow(A.id);
+    const p20 = await patch({ email: B.email });
+    check("CP-AC-20", "D19(T) -> R19: another account's email -> 409, nothing saved",
+      is(p20, 409, MSG.R19) && (await userRow(A.id)).email === before20.email, show(p20));
+    note("CP-AC-21", "D20(T) -> R20",
       "only when another account takes the email between the check and the save; updateProfile's side is CP-UP-4");
 
     // ---------------------------------------------------------------- updateProfile
@@ -393,10 +400,10 @@ async function main() {
     check("MC-AC-D17-2", 'T -: latitude "4.81" (text) -> rejected', is(await patch({ addressLat: "4.81", addressLng: -75.69 }), 400, MSG.R17));
     check("MC-AC-D17-3", "F T: longitude 181 -> rejected", is(await patch({ addressLat: 4.81, addressLng: 181 }), 400, MSG.R17));
 
-    console.log("\nMC/DC for D18: changes.email !== undefined && emailTakenByOther(...)");
-    check("MC-AC-D18-1", "T T: another account's email -> 409", is(await patch({ email: B.email }), 409, MSG.R18));
-    check("MC-AC-D18-2", "T F: a free email -> 200", (await patch({ email: `tst${rand().toLowerCase()}@whitebox.test` })).status === 200);
-    check("MC-AC-D18-3", "F -: no email sent -> 200 (the check never runs)", (await patch({ phone: "+573001112244" })).status === 200);
+    console.log("\nMC/DC for D19: changes.email !== undefined && emailTakenByOther(...)");
+    check("MC-AC-D19-1", "T T: another account's email -> 409", is(await patch({ email: B.email }), 409, MSG.R19));
+    check("MC-AC-D19-2", "T F: a free email -> 200", (await patch({ email: `tst${rand().toLowerCase()}@whitebox.test` })).status === 200);
+    check("MC-AC-D19-3", "F -: no email sent -> 200 (the check never runs)", (await patch({ phone: "+573001112244" })).status === 200);
   } finally {
     await cleanup();
     await db.close();

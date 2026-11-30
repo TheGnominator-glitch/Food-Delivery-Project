@@ -105,6 +105,31 @@ npx tsx worker/timer.ts
 
 On every tick the timer also sends the queued Discord notifications. Without the Discord settings below it says "Discord notifications: off" and messages simply wait in the queue; everything else works the same.
 
+### 10. Other devices 
+
+For a presentation, the laptop runs everything (Oracle, the app and the timer) and visitors open Foodie on their phones through a free [Tailscale Funnel](https://tailscale.com/kb/1223/funnel) address. Phones need that https address: browsers only share their location and keep the login cookie on https pages (or on `http://localhost`, on the laptop itself).
+
+1. **Run the production version.**
+
+   ```bash
+   npm run build
+   npm run start
+   ```
+
+   ```bash
+   npx tsx worker/timer.ts
+   ```
+
+2. **Open the tunnel.** In the [admin console](https://login.tailscale.com/admin/dns), turn on **MagicDNS** and **HTTPS Certificates**. Then, in PowerShell:
+
+   ```powershell
+   tailscale funnel 3000
+   ```
+
+   The first time, it asks to allow Funnel for this device and gives a link to do so. It then prints the public address, `https://<laptop>.<tailnet>.ts.net`, which stays the same every time.
+3. **Point Discord at the address.** In the [Developer Portal](https://discord.com/developers/applications), add `https://<laptop>.<tailnet>.ts.net/api/discord/callback` under **OAuth2 → Redirects**. In `.env.local`, set `DISCORD_REDIRECT_URI` to the same address and restart `npm run start`.
+4. **Share the address.** Visitors open `https://<laptop>.<tailnet>.ts.net` on their phones. On the laptop itself, `http://localhost:3000` keeps working.
+
 ## Scripts
 
 Run every script from the project root.
@@ -112,6 +137,7 @@ Run every script from the project root.
 | Command | What it does |
 |---|---|
 | `npm run dev` | Starts the development server |
+| `npm run build`, `npm run start` | Builds and starts the production version |
 | `npx tsx scripts/ip_update.ts` | Writes the Windows host IP into `.env.local` |
 | `npx tsx scripts/connection_test.ts` | Checks the Oracle connection and lists the tables |
 | `npx tsx scripts/hash_test.ts` | Checks that bcrypt works |
@@ -140,7 +166,6 @@ White box paths that only a database failure can reach are checked separately: s
 The tests create accounts whose IDs start with `TST` (and, for the menu, a temporary restaurant named `TST…`) and delete them, with their carts, when they finish. 
 
 ## Project structure
-
 
 ```
 app/          pages and API endpoints

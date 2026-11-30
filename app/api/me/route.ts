@@ -1,5 +1,5 @@
 import { NextRequest, NextResponse } from "next/server";
-import { isLatitude, isLongitude, toStoredPrecision } from "@/lib/geo";
+import { isInServiceArea, isLatitude, isLongitude, OUTSIDE_SERVICE_AREA, toStoredPrecision } from "@/lib/geo";
 import { getSessionUserId, SESSION_COOKIE } from "@/lib/session";
 import { emailTakenByOther, findUserById, updateProfile, type ProfileChanges } from "@/lib/userRepository";
 import { EMAIL_REGEX, PHONE_REGEX, MAX_LENGTH, isBlank } from "@/lib/accountRules";
@@ -87,6 +87,8 @@ export async function PATCH(request: NextRequest) {
         return badRequest("addressLat and addressLng must be valid coordinates, sent together");
       }
       const point = toStoredPrecision({ lat: addressLat, lng: addressLng });
+      // FR28: Checkout starts at the address, so it must be inside the service area
+      if (!isInServiceArea(point)) return badRequest(OUTSIDE_SERVICE_AREA);
       changes.addressLat = point.lat;
       changes.addressLng = point.lng;
     }

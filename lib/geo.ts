@@ -1,4 +1,6 @@
-import { DELIVERY_BASE_FEE, DELIVERY_FEE_PER_KM, MINUTES_PER_KM, PREP_MINUTES } from "./constants";
+import {
+  DEFAULT_DELIVERY_POINT, DELIVERY_BASE_FEE, DELIVERY_FEE_PER_KM, MINUTES_PER_KM, PREP_MINUTES, SERVICE_AREA_RADIUS_KM,
+} from "./constants";
 
 // A point on the map
 export interface Point {
@@ -40,6 +42,12 @@ export function haversineKm(a: Point, b: Point): number {
   const h = Math.sin(dLat / 2) ** 2 + Math.cos(a.lat * rad) * Math.cos(b.lat * rad) * Math.sin(dLng / 2) ** 2;
   return 2 * EARTH_RADIUS_KM * Math.asin(Math.min(1, Math.sqrt(h)));
 }
+
+// FR1, FR28: whether Foodie delivers to a point: within the service area around Plaza de Bolívar.
+// Shared by the API, which enforces it, and the pages, which warn as soon as the pin leaves the area.
+export const isInServiceArea = (p: Point): boolean => haversineKm(DEFAULT_DELIVERY_POINT, p) <= SERVICE_AREA_RADIUS_KM;
+export const OUTSIDE_SERVICE_AREA =
+  `We only deliver within ${SERVICE_AREA_RADIUS_KM} km of Plaza de Bolívar in Pereira. Move the pin closer.`;
 
 // FR18, FR28: one driver visits every restaurant, farthest from the customer first, then delivers.
 // The cost and estimate use straight lines, so checkout never depends on OSRM (NFR6).

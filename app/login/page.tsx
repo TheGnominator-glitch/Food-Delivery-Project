@@ -1,10 +1,11 @@
 "use client";
 
-import { useState, type FormEvent } from "react";
+import { useEffect, useState, type FormEvent } from "react";
 import { useRouter } from "next/navigation";
 import { Field } from "@/components/Field";
 import { AddressPin } from "@/components/AddressPin";
 import { Logo } from "@/components/Logo";
+import { LoadingScreen } from "@/components/LoadingScreen";
 import type { Point } from "@/lib/geo";
 
 // The page's two modes, chosen by the user with a toggle (system flow)
@@ -19,6 +20,15 @@ export default function LoginPage() {
   // FR1, FR28: the address's pin, and whether it is still only the city-center guess
   const [pin, setPin] = useState<Point | null>(null);
   const [pinGuessed, setPinGuessed] = useState(false);
+
+  // FR5: someone already logged in has nothing to do here, so they go straight to Home. Until the check
+  // answers, the page shows "Loading…"; if it cannot be made, the form appears as usual.
+  const [checking, setChecking] = useState(true);
+  useEffect(() => {
+    fetch("/api/me")
+      .then((res) => (res.ok ? router.replace("/home") : setChecking(false)))
+      .catch(() => setChecking(false));
+  }, [router]);
 
   function switchMode(next: Mode) {
     setMode(next);
@@ -77,6 +87,10 @@ export default function LoginPage() {
     } finally {
       setBusy(false);
     }
+  }
+
+  if (checking) {
+    return <LoadingScreen />;
   }
 
   return (
