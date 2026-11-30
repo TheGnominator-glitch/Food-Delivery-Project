@@ -1,6 +1,6 @@
 "use client";
 
-import { Suspense, useState, type FormEvent } from "react";
+import { Suspense, useState, type ChangeEvent, type FormEvent } from "react";
 import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
 import { useRequireUser } from "@/hooks/useRequireUser";
@@ -31,6 +31,8 @@ function CardDetails() {
   const amountValid = isCreditAmount(amount);
   const [paying, setPaying] = useState(false);
   const [error, setError] = useState("");
+  // FR22: the expiry as shown in its field, with the "/" added automatically
+  const [expiry, setExpiry] = useState("");
 
   if (!user) return <LoadingScreen />;
 
@@ -95,7 +97,14 @@ function CardDetails() {
         <form onSubmit={handleSubmit} className="mt-8 space-y-4">
           <CardField label="Card number" name="cardNumber" placeholder={TEST_CARD_NUMBER} autoComplete="cc-number" />
           <div className="flex gap-4">
-            <CardField label="Expiry" name="expiry" placeholder="MM/YY" autoComplete="cc-exp" />
+            <CardField
+              label="Expiry"
+              name="expiry"
+              placeholder="MM/YY"
+              autoComplete="cc-exp"
+              value={expiry}
+              onChange={(e) => setExpiry(formatExpiry(e.target.value, expiry))}
+            />
             <CardField label="Security code" name="securityCode" placeholder="123" autoComplete="cc-csc" />
           </div>
 
@@ -119,7 +128,21 @@ function CardDetails() {
 }
 
 // FR22: a labeled card input
-function CardField({ label, name, placeholder, autoComplete }: { label: string; name: string; placeholder: string; autoComplete: string }) {
+function CardField({
+  label,
+  name,
+  placeholder,
+  autoComplete,
+  value,
+  onChange,
+}: {
+  label: string;
+  name: string;
+  placeholder: string;
+  autoComplete: string;
+  value?: string;
+  onChange?: (e: ChangeEvent<HTMLInputElement>) => void;
+}) {
   return (
     <label className="block flex-1">
       <span className="text-sm text-ink/70">{label}</span>
@@ -128,8 +151,24 @@ function CardField({ label, name, placeholder, autoComplete }: { label: string; 
         placeholder={placeholder}
         autoComplete={autoComplete}
         inputMode="numeric"
+        value={value}
+        onChange={onChange}
         className="input mt-1"
       />
     </label>
   );
+}
+
+// FR22: phones' number keyboards have no "/", so the expiry field adds it as the user types. Only digits are
+// kept: "1225" becomes "12/25", a single month digit above 1 becomes "05/", and a browser's autofilled
+// "12/2027" becomes "12/27" (so the field has no maxLength: it would cut that to "12/20" first). Deleting the
+// "/" deletes it, instead of the field adding it straight back.
+function formatExpiry(typed: string, previous: string): string {
+  const all = typed.replace(/\D/g, "");
+  const digits = all.length >= 6 ? all.slice(0, 2) + all.slice(4, 6) : all.slice(0, 4);
+  const deleting = typed.length < previous.length;
+  if (digits.length === 1 && digits > "1" && !deleting) return `0${digits}/`;
+  if (digits.length === 2 && !deleting) return `${digits}/`;
+  if (digits.length <= 2) return digits;
+  return `${digits.slice(0, 2)}/${digits.slice(2)}`;
 }
