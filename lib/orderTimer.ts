@@ -4,7 +4,7 @@ import { driverPosition, nextStatus, routeFromPoints, targetStatus } from "./sim
 import { getOrderStops, listUnfinishedOrders, saveProgress, saveRoute } from "./trackingRepository";
 import type { OrderStatus } from "./constants";
 
-// The speed of the simulation: 1 is real time, 10 plays an order out ten times faster (a time-lapse).
+// The speed of the simulation
 // Read from SIMULATION_SPEED in .env.local by both the timer and the website, so their clocks agree.
 export function simulationSpeed(): number {
   const raw = process.env.SIMULATION_SPEED;
@@ -31,15 +31,13 @@ function samePoint(a: Point | null, b: Point | null): boolean {
   return x.lat === y.lat && x.lng === y.lng;
 }
 
-// FR26-FR29: one tick of the timer. For every unfinished order: calculate its route if it has none,
-// then move it at most one status forward and move the driver. One order failing never stops the others.
+// FR26-FR29: one tick of the timer. For every unfinished order: calculate its route if it has none, then move it at most one status forward and move the driver. One order failing never stops the others.
 export async function runTick(speed: number): Promise<TickReport> {
   const report: TickReport = { routes: [], changes: [], moved: 0, errors: [] };
   for (const order of await listUnfinishedOrders()) {
     try {
-      // FR28: the route, through every pickup (farthest first, as at checkout), to the delivery point.
-      // A stored route that cannot be read is replaced by a straight line in memory, never re-requested,
-      // so a bad row can never make the timer call OSRM on every tick.
+// FR28: the route, through every pickup, to the delivery point.
+// A stored route that cannot be read is replaced by a straight line in memory, never re-requested, so a bad row can never make the timer call OSRM on every tick.
       let route = order.route;
       if (!route) {
         const plan = planDelivery(await getOrderStops(order.id), order.deliveryPoint);

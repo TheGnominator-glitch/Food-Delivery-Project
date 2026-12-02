@@ -1,10 +1,5 @@
 // FR14-FR17: white-box tests for the cart, one test per basis path of each graph:
-// POST /api/cart (V(G) = 15), GET /api/cart (3), PATCH /api/cart/[id] (8), DELETE /api/cart/[id] (5),
-// and the repository: findMenuItemOptions (2), addCartItem (8), sameIds (2), getCart (5), removeCartItem (2).
-// Graphs: "diagrams/cfg/cart post.png", "cart routes.png" and "cart repository.png"
-// Paths that need the database to fail are checked by scripts/outage_check.ts.
-// Needs the dev server running and the seed loaded. Run: npx tsx scripts/cart_whitebox.ts
-
+// POST /api/cart (V(G) = 15), GET /api/cart (3), PATCH /api/cart/[id] (8), DELETE /api/cart/[id] (5), and the repository: findMenuItemOptions (2), addCartItem (8), sameIds (2), getCart (5), removeCartItem (2).
 import "./env";
 import oracledb from "oracledb";
 import { findRestaurantMenu, findRestaurants, type MenuItem } from "../lib/restaurantRepository";

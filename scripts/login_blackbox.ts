@@ -1,7 +1,5 @@
 // FR3, FR5: black-box tests for POST /api/login, using the five techniques.
 // About half of roughly 20 candidate cases, chosen for coverage of the requirement.
-// Needs the dev server running. Run: npx tsx scripts/login_blackbox.ts
-
 import "./env";
 import oracledb from "oracledb";
 

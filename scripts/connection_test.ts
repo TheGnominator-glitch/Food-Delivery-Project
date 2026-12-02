@@ -1,5 +1,4 @@
 // Checks that Oracle is reachable with the credentials in .env.local
-// Run: npx tsx scripts/connection_test.ts
 import dotenv from "dotenv";
 dotenv.config({ path: ".env.local" });
 import oracledb from "oracledb";

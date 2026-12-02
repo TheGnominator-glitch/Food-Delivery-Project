@@ -18,8 +18,7 @@ export const isCreditAmount = (value: unknown): value is number =>
   typeof value === "number" && Number.isInteger(value) &&
   value >= MIN_CREDIT_PURCHASE && value <= MAX_CREDIT_PURCHASE;
 
-// A whole number written in a URL (an id, or the credit amount): digits only, so "0x10", "1e3" or " 7" are
-// refused instead of being read as 16, 1000 or 7. Returns the number, or null if it is not a positive whole number.
+// A whole number written in a URL (an id, or the credit amount): digits only, so "0x10", "1e3" or " 7" are refused instead of being read as 16, 1000 or 7. Returns the number, or null if it is not a positive whole number.
 export function parseWholeNumber(text: string | null | undefined): number | null {
   if (!text || !/^\d{1,15}$/.test(text)) return null;
   const n = Number(text);

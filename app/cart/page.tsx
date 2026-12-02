@@ -36,8 +36,7 @@ async function fetchCart(): Promise<Cart> {
   return data;
 }
 
-// FR15: lines grouped by restaurant (the API already sorts them by restaurant). Grouped by id, so two
-// restaurants that happen to share a name are never merged.
+// FR15: lines grouped by restaurant. Grouped by id, so two restaurants that happen to share a name are never merged.
 function groupByRestaurant(items: CartLine[]) {
   const groups: { restaurantId: number; restaurant: string; lines: CartLine[] }[] = [];
   for (const line of items) {
@@ -50,7 +49,7 @@ function groupByRestaurant(items: CartLine[]) {
 
 // Cart page: FR15-FR17
 export default function CartPage() {
-  // FR5: requires a logged-in user
+// FR5: requires a logged-in user
   const user = useRequireUser();
   const [cart, setCart] = useState<Cart | null>(null);
   const [error, setError] = useState("");
@@ -62,7 +61,7 @@ export default function CartPage() {
       .catch(() => setError("Could not load your cart. Try again."));
   }, []);
 
-  // FR16: change or remove a line, then reload the cart so prices come from the server
+// FR16: change or remove a line, then reload the cart so prices come from the server
   async function change(lineId: number, request: RequestInit) {
     setBusyId(lineId);
     setError("");

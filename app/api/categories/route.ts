@@ -7,7 +7,7 @@ export async function GET() {
     const categories = await listCategories();
     return NextResponse.json({ categories }, { status: 200 });
   } catch (err) {
-    // Unexpected errors: full details in the server log, a generic message for the client
+// Unexpected errors: full details in the server log, a generic message for the client
     console.error("Categories error:", err);
     return NextResponse.json({ error: "Something went wrong loading categories" }, { status: 500 });
   }

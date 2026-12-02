@@ -1,3 +1,3 @@
-// Loads .env.local before anything else reads it (in production the variables come from the server)
+// Loads .env.local before anything else reads it 
 import dotenv from "dotenv";
 dotenv.config({ path: ".env.local", quiet: true });

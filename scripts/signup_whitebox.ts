@@ -1,8 +1,4 @@
-// White-box tests for signup: one test per basis path of each graph in "diagrams/cfg/signup.png":
-// POST /api/signup (V(G) = 17), createUser (4), insertUser (2), the rate limiter's checkRateLimit (2),
-// sweepExpired (4), getClientIp (2) and its store setup (2), getConnection (3), getPool (3) and closePool (3);
-// plus MC/DC for the compound decisions, and a check of the connection pool under load.
-// Needs the dev server running. Run: npx tsx scripts/signup_whitebox.ts
+// White-box tests for signup: one test per basis path of each graph in "diagrams/cfg/signup.png": POST /api/signup (V(G) = 17), createUser (4), insertUser (2), the rate limiter's checkRateLimit (2), sweepExpired (4), getClientIp (2) and its store setup (2), getConnection (3), getPool (3) and closePool (3); plus MC/DC for the compound decisions, and a check of the connection pool under load.
 import "./env";
 import { spawnSync } from "child_process";
 import path from "path";

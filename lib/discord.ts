@@ -1,6 +1,5 @@
-// FR34, FR4, FR24, FR27: Foodie's only link to Discord (architecture diagram: "Discord API").
+// FR34, FR4, FR24, FR27: Foodie's only link to Discord 
 // Settings come from .env.local; DISCORD_API_URL is only set by the test suites, to point at a fake server.
-
 const TIMEOUT_MS = 8000;
 export const AUTHORIZE_URL = "https://discord.com/oauth2/authorize";
 // identify: who the user is; guilds.join: lets the bot add them to the Foodie server, so it can message them
@@ -15,7 +14,7 @@ export interface DiscordConfig {
   redirectUri: string;
 }
 
-// The Discord settings, or null if any is missing (the app then keeps working, without Discord: FR35)
+// The Discord settings, or null if any is missing 
 export function discordConfig(): DiscordConfig | null {
   const env = process.env;
   const config = {
@@ -45,7 +44,7 @@ export async function request(url: string, init: RequestInit): Promise<unknown> 
   try {
     data = text ? JSON.parse(text) : null;
   } catch {
-    // not JSON: keep the status only
+// not JSON: keep the status only
   }
   if (!res.ok) {
     const body = (data ?? {}) as { code?: unknown; message?: unknown };
@@ -55,7 +54,7 @@ export async function request(url: string, init: RequestInit): Promise<unknown> 
   return data;
 }
 
-// FR34 (Connect Discord): the page Discord shows to ask the user's permission; state guards the callback
+// FR34: the page Discord shows to ask the user's permission; state guards the callback
 export function authorizeUrl(config: DiscordConfig, state: string): string {
   const query = new URLSearchParams({
     response_type: "code",
@@ -85,7 +84,7 @@ export async function exchangeCode(config: DiscordConfig, code: string): Promise
   return data.access_token;
 }
 
-// FR34: who signed in on Discord (their ID and username), read with their access token
+// FR34: who signed in on Discord, read with their access token
 export async function fetchDiscordUser(config: DiscordConfig, accessToken: string): Promise<{ id: string; username: string }> {
   const data = (await request(`${config.apiUrl}/users/@me`, {
     headers: { Authorization: `Bearer ${accessToken}` },
@@ -94,7 +93,7 @@ export async function fetchDiscordUser(config: DiscordConfig, accessToken: strin
   return { id: data.id, username: typeof data.username === "string" ? data.username.slice(0, 100) : "" };
 }
 
-// FR34: put the user in the Foodie server (a bot can only message people who share a server with it).
+// FR34: put the user in the Foodie server.
 // Discord answers 201 when it added them and 204 when they were already a member; both are fine.
 export async function addToServer(config: DiscordConfig, discordUserId: string, accessToken: string): Promise<void> {
   await request(`${config.apiUrl}/guilds/${config.guildId}/members/${discordUserId}`, {
@@ -113,7 +112,7 @@ export async function sendDirectMessage(config: DiscordConfig, discordUserId: st
     headers,
     body: JSON.stringify({ recipient_id: discordUserId }),
   })) as { id?: unknown };
-  // The channel id goes into a URL path, so only digits are accepted
+// The channel id goes into a URL path, so only digits are accepted
   if (typeof channel?.id !== "string" || !/^\d{1,20}$/.test(channel.id)) throw new DiscordError(502, null, "Discord sent no channel id");
   await request(`${config.apiUrl}/channels/${channel.id}/messages`, {
     method: "POST",

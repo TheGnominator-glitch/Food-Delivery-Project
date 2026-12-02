@@ -1,9 +1,5 @@
 // FR18-FR20, FR23-FR25, FR28: white-box tests for checkout, one test per basis path of each graph:
 // GET /api/checkout (V(G) = 6), POST /api/checkout (12), placeOrder (9), loadCart (6) and planDelivery (3).
-// Graphs: "diagrams/cfg/checkout routes.png" and "checkout logic.png"
-// Paths that need the database to fail are checked by scripts/outage_check.ts.
-// Needs the dev server running and the seed loaded. Run: npx tsx scripts/checkout_whitebox.ts
-
 import "./env";
 import oracledb from "oracledb";
 import { getCheckoutQuote, placeOrder } from "../lib/checkoutRepository";

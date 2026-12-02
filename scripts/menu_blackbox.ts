@@ -1,8 +1,5 @@
 // FR12, FR13: black-box tests for the menu (GET /api/restaurants/[id]), using the five techniques.
-// About half of roughly 20 candidate cases. Choosing quantity and options (FR14) happens in the browser,
-// so it is covered by the manual checklist in the module documentation.
-// Needs the dev server running and the seed loaded. Run: npx tsx scripts/menu_blackbox.ts
-
+// About half of roughly 20 candidate cases. Choosing quantity and options (FR14) happens in the browser, so it is covered by the manual checklist in the module documentation.
 // Makes this file a module, so its names do not clash with the other scripts
 export {};
 

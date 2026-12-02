@@ -1,10 +1,5 @@
 // White-box exception paths: the routes must answer a clean 500 (never crash) when the database fails.
-// No input can reach these paths, so they are verified with Oracle stopped:
-//   1. Open Windows "Services" and stop OracleServiceXE
-//   2. npx tsx scripts/outage_check.ts   (the dev server must be running)
-//   3. Start OracleServiceXE again
-// Each new module adds its exception paths here.
-
+// No input can reach these paths, so they are verified with Oracle stopped
 import { spawn } from "child_process";
 
 const BASE = "http://localhost:3000";

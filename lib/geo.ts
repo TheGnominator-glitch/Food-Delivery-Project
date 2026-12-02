@@ -34,7 +34,7 @@ export const toStoredPrecision = (p: Point): Point => ({
   lng: Math.round(p.lng * 1e6) / 1e6,
 });
 
-// Straight-line distance in km via the haversine formula (the same formula Oracle uses for FR9)
+// Straight-line distance in km via the haversine formula 
 export function haversineKm(a: Point, b: Point): number {
   const rad = Math.PI / 180;
   const dLat = (b.lat - a.lat) * rad;
@@ -50,7 +50,7 @@ export const OUTSIDE_SERVICE_AREA =
   `We only deliver within ${SERVICE_AREA_RADIUS_KM} km of Plaza de Bolívar in Pereira. Move the pin closer.`;
 
 // FR18, FR28: one driver visits every restaurant, farthest from the customer first, then delivers.
-// The cost and estimate use straight lines, so checkout never depends on OSRM (NFR6).
+// The cost and estimate use straight lines, so checkout never depends on OSRM.
 export function planDelivery(restaurants: Stop[], destination: Point): DeliveryPlan {
   const pickups = [...restaurants].sort((a, b) => haversineKm(b, destination) - haversineKm(a, destination));
   let km = 0;
@@ -58,7 +58,7 @@ export function planDelivery(restaurants: Stop[], destination: Point): DeliveryP
     const next = i + 1 < pickups.length ? pickups[i + 1] : destination;
     km += haversineKm(pickups[i], next);
   }
-  // Rounded to metres first, so floating-point noise cannot push a whole km up by one
+// Rounded to metres first, so floating-point noise cannot push a whole km up by one
   const distanceKm = Math.round(km * 1000) / 1000;
   return {
     pickups,

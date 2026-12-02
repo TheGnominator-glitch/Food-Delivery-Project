@@ -1,8 +1,5 @@
-// FR26-FR29: the timer process (architecture diagram: "Timer process for order status and driver movement").
-// FR4, FR24, FR27, NFR8: on every tick it also sends the queued Discord messages (decision: one process).
-// It runs next to the website, in its own terminal: npx tsx worker/timer.ts   (Ctrl+C stops it)
-// Stop it while running the test suites, so it does not move their test orders.
-
+// FR26 through FR29: the timer process.
+// FR4, FR24, FR27, NFR8: on every tick it also sends the queued Discord messages. It also runs next to the web app 
 import "./env";
 import { TIMER_TICK_MS } from "../lib/constants";
 import { runTick, simulationSpeed } from "../lib/orderTimer";

@@ -1,5 +1,4 @@
 // Black-box tests for POST /api/signup (FR1, FR2, FR28, FR34, NFR4, NFR5) using the five techniques
-// Needs the dev server running. Run: npx tsx scripts/signup_blackbox.ts
 import dotenv from "dotenv";
 dotenv.config({ path: ".env.local", quiet: true });
 import oracledb from "oracledb";

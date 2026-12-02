@@ -12,7 +12,7 @@ import { MAX_LENGTH } from "@/lib/accountRules";
 import { LoadingScreen } from "@/components/LoadingScreen";
 import { formatCredits } from "@/lib/format";
 
-// The text fields FR6 lets the user edit (the address is a pin on the map: schema change 007)
+// The text fields FR6 lets the user edit
 const EDITABLE = ["name", "email", "phone"] as const;
 type Editable = (typeof EDITABLE)[number];
 
@@ -26,7 +26,7 @@ const DISCORD_RESULT: Record<string, { ok: boolean; text: string }> = {
 
 // Account page: FR6, FR7, FR21, FR32-FR34, FR36
 export default function AccountPage() {
-  // FR5: requires a logged-in user; system flow line 12: the profile is fetched when the page loads
+// FR5: requires a logged-in user; the profile is fetched when the page loads
   const user = useRequireUser();
   if (!user) {
     return <LoadingScreen />;
@@ -36,39 +36,38 @@ export default function AccountPage() {
 
 function AccountView({ initialUser }: { initialUser: CurrentUser }) {
   const router = useRouter();
-  // The profile as last saved in the database
+// The profile as last saved in the database
   const [user, setUser] = useState(initialUser);
-  // What the form currently shows
+// What the form currently shows
   const [draft, setDraft] = useState<Record<Editable, string>>({
     name: initialUser.name,
     email: initialUser.email,
     phone: initialUser.phone,
   });
-  // FR6, FR28: the address (a pin) as saved, and as the map currently shows it (older accounts have none saved)
+// FR6, FR28: the address (a pin) as saved, and as the map currently shows it (older accounts have none saved)
   const savedPin: Point | null =
     user.addressLat !== null && user.addressLng !== null ? { lat: user.addressLat, lng: user.addressLng } : null;
   const [draftPin, setDraftPin] = useState<Point | null>(savedPin);
   const [pinGuessed, setPinGuessed] = useState(false);
   const [saving, setSaving] = useState(false);
   const [message, setMessage] = useState<{ ok: boolean; text: string } | null>(null);
-  // While saving, the value being saved; null otherwise
+// While saving, the value being saved; null otherwise
   const [optInPending, setOptInPending] = useState<boolean | null>(null);
   const [optInError, setOptInError] = useState("");
   const [loggingOut, setLoggingOut] = useState(false);
-  // FR34: the result of a Connect Discord round trip, read once from the address bar (this view only
-  // renders in the browser, after the profile has loaded)
+// FR34: the result of a Connect Discord round trip, read once from the address bar (this view only renders in the browser, after the profile has loaded)
   const [discordResult] = useState(() => DISCORD_RESULT[new URLSearchParams(window.location.search).get("discord") ?? ""] ?? null);
   const [disconnecting, setDisconnecting] = useState(false);
   const [discordError, setDiscordError] = useState("");
 
-  // Remove ?discord= from the address bar, so a reload does not show the message again
+// Remove ?discord= from the address bar, so a reload does not show the message again
   useEffect(() => {
     if (window.location.search) window.history.replaceState(null, "", "/account");
   }, []);
 
-  // FR6 (system flow line 54: "updated fields are sent to DB"): only the fields that differ from the saved profile
+// FR6: only the fields that differ from the saved profile
   const changed = EDITABLE.filter((key) => draft[key] !== user[key]);
-  // The pin counts as changed when it moved; with nothing saved yet, any pin except the city-center guess counts
+// The pin counts as changed when it moved; with nothing saved yet, any pin except the city-center guess counts
   const pinChanged =
     draftPin !== null &&
     (savedPin === null ? !pinGuessed : draftPin.lat !== savedPin.lat || draftPin.lng !== savedPin.lng);
@@ -79,7 +78,7 @@ function AccountView({ initialUser }: { initialUser: CurrentUser }) {
     setMessage(null);
   }
 
-  // FR6: save the changed fields via PATCH /api/me, which re-validates them and the email's uniqueness
+// FR6: save the changed fields via PATCH /api/me, which re-validates them and the email's uniqueness
   async function save(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     if (changeCount === 0) return;
@@ -103,7 +102,7 @@ function AccountView({ initialUser }: { initialUser: CurrentUser }) {
         setMessage({ ok: false, text: data.error ?? "Could not save your profile. Try again." });
         return;
       }
-      // Show what the database saved (the email comes back lowercased)
+// Show what the database saved
       setUser(data.user);
       setDraft({ name: data.user.name, email: data.user.email, phone: data.user.phone });
       if (data.user.addressLat !== null) setDraftPin({ lat: data.user.addressLat, lng: data.user.addressLng });
@@ -115,7 +114,7 @@ function AccountView({ initialUser }: { initialUser: CurrentUser }) {
     }
   }
 
-  // FR36 (system flow line 54: "updated value is sent to DB"): the toggle saves as soon as it changes
+// FR36: the toggle saves as soon as it changes
   async function toggleOptIn(next: boolean) {
     setOptInPending(next);
     setOptInError("");
@@ -135,12 +134,12 @@ function AccountView({ initialUser }: { initialUser: CurrentUser }) {
     } catch {
       setOptInError("Could not update your notification preference. Try again.");
     } finally {
-      // The checkbox returns to the saved value, so after a failure it never shows a preference the database does not have
+// The checkbox returns to the saved value, so after a failure it never shows a preference the database does not have
       setOptInPending(null);
     }
   }
 
-  // FR34: unlink Discord via DELETE /api/discord (the opt-in stays as it is)
+// FR34: unlink Discord via DELETE /api/discord 
   async function disconnectDiscord() {
     setDisconnecting(true);
     setDiscordError("");
@@ -160,7 +159,7 @@ function AccountView({ initialUser }: { initialUser: CurrentUser }) {
     }
   }
 
-  // FR7 (system flow line 56): end the session via /api/logout, then return to the Load page
+// FR7: end the session via /api/logout, then return to the Load page
   async function logOut() {
     setLoggingOut(true);
     await fetch("/api/logout", { method: "POST" }).catch(() => {});

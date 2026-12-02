@@ -1,10 +1,5 @@
 -- Schema change 005: notifications move from email to Discord (FR4, FR24, FR27, FR34-FR36, NFR8, NFR9).
---   users: the opt-in is renamed notify_opt_in, and the linked Discord account is stored (its ID, and
---          its username to show on the Account page); both stay empty until the user connects
---   notification_queue: when the last attempt was and why it failed (NFR8), and a 'cancelled' status
---          for messages of users who opted out before they were sent (NFR9)
--- Run once as C##foodie with F5 (Run Script) on every database created before this change (the PC and
--- the laptop). New databases get all of this from foodie_schema.sql and skip this file.
+-- users: the opt-in is renamed notify_opt_in, and the linked Discord account is stored (its ID, and its username to show on the Account page); both stay empty until the user connects notification_queue: when the last attempt was and why it failed (NFR8), and a 'cancelled' status for messages of users who opted out before they were sent (NFR9)
 ALTER TABLE users RENAME COLUMN email_opt_in TO notify_opt_in;
 ALTER TABLE users ADD (discord_user_id VARCHAR2(20), discord_username VARCHAR2(100));
 

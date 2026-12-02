@@ -14,7 +14,7 @@ export interface HistoryEntry {
   restaurants: string[];
 }
 
-// FR32 (system flow: "fetches orders with Delivered status"): the user's delivered orders, newest first
+// FR32: the user's delivered orders, newest first
 export async function getOrderHistory(userId: string): Promise<HistoryEntry[]> {
   return withConnection(async (connection) => {
     const orderResult = await connection.execute(
@@ -49,14 +49,15 @@ export interface OrderLine {
   name: string;
   restaurant: string;
   quantity: number;
-  unitPrice: number; // the item's price paid + its extras' prices paid
-  lineTotal: number; // unitPrice x quantity
+// the item's price paid plus its extras' prices paid
+  unitPrice: number; 
+// unitPrice times quantity
+  lineTotal: number; 
   customizations: string[];
   extras: { name: string; price: number }[];
 }
 
-// FR30, FR33: an order's items, grouped by restaurant, with their choices. Prices come from the copies saved
-// at checkout (schema change 004), so later menu changes never alter them. Shared by Past orders and Tracking.
+// FR30, FR33: an order's items, grouped by restaurant, with their choices. Prices come from the copies saved at checkout, so later menu changes never alter them. Shared by Past orders and Tracking.
 export async function loadOrderLines(connection: Connection, orderId: number): Promise<OrderLine[]> {
   const items = new Map<number, OrderLine & { basePrice: number }>();
   const itemResult = await connection.execute(
@@ -102,8 +103,8 @@ export async function loadOrderLines(connection: Connection, orderId: number): P
   return lines;
 }
 
-// FR33 (system flow: items, customizations, restaurants, subtotal/total, date and address), plus extras and cost.
-// The address is the delivery point (schema change 007), shown on a small map.
+// FR33 plus extras and cost.
+// The address is the delivery point, shown on a small map.
 export interface OrderDetails {
   id: number;
   date: string;

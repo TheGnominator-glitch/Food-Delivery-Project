@@ -1,6 +1,6 @@
 import { withConnection } from "./db";
 
-// FR5: store a session; Oracle sets the expiry via SYSDATE + days, so one clock decides
+// FR5: store a session; Oracle sets the expiry via SYSDATE plus days, so one clock decides
 export async function insertSession(idHash: string, userId: string, days: number): Promise<void> {
   return withConnection(async (connection) => {
     await connection.execute(

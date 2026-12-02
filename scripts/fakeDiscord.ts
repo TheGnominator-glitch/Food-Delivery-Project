@@ -1,10 +1,10 @@
-// A fake Discord API for the notification suites, so they never reach the real Discord.
+// A fake Discord API for the notification suites
 // It answers the five calls Foodie makes and records every request. How it answers depends on the ids:
-//   OAuth code "user-<discordId>" -> that Discord user; any other code -> 400 invalid_grant
-//   Discord id ending in 403 -> direct messages refused (403, code 50007, as when a user closed their DMs)
-//   Discord id ending in 500 -> direct messages fail with a 500 and no body
-//   Discord id ending in 777 -> joining the server refused (403, code 50013)
-//   Discord id ending in 204 -> already a member of the server (204, no body)
+// OAuth code "user-<discordId>" -> that Discord user; any other code -> 400 invalid_grant
+// Discord id ending in 403 -> direct messages refused (403, code 50007, as when a user closed their DMs)
+// Discord id ending in 500 -> direct messages fail with a 500 and no body
+// Discord id ending in 777 -> joining the server refused (403, code 50013)
+// Discord id ending in 204 -> already a member of the server (204, no body)
 
 import http from "http";
 import type { AddressInfo } from "net";

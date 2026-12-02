@@ -1,8 +1,5 @@
 // FR12, FR13: white-box tests for the menu, one test per basis path of each graph:
 // GET /api/restaurants/[id] (V(G) = 4) and findRestaurantMenu (V(G) = 6). Graph: "diagrams/cfg/menu.png"
-// Paths that need the database to fail are checked by scripts/outage_check.ts.
-// Needs the dev server running and the seed loaded. Run: npx tsx scripts/menu_whitebox.ts
-
 import "./env";
 import oracledb from "oracledb";
 import { findRestaurantMenu, listCategories } from "../lib/restaurantRepository";

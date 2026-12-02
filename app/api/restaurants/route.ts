@@ -15,7 +15,7 @@ export async function GET(request: NextRequest) {
   try {
     const params = request.nextUrl.searchParams;
 
-    // FR8, FR9: with valid lat and lng, only nearby restaurants; without them (location denied), all of them
+// FR8, FR9: with valid lat and lng, only nearby restaurants; without them (location denied), all of them
     const latParam = params.get("lat");
     const lngParam = params.get("lng");
     let location = null;
@@ -28,7 +28,7 @@ export async function GET(request: NextRequest) {
       location = { lat, lng, radiusKm: NEARBY_RADIUS_KM };
     }
 
-    // FR10: an optional category id
+// FR10: an optional category id
     const categoryParam = params.get("category");
     let categoryId: number | null = null;
     if (categoryParam) {
@@ -38,7 +38,7 @@ export async function GET(request: NextRequest) {
       }
     }
 
-    // FR11: an optional name search
+// FR11: an optional name search
     const search = params.get("search")?.trim() || null;
     if (search && search.length > MAX_SEARCH_LENGTH) {
       return badRequest("search is too long");
@@ -50,7 +50,7 @@ export async function GET(request: NextRequest) {
       { status: 200 }
     );
   } catch (err) {
-    // Unexpected errors: full details in the server log, a generic message for the client
+// Unexpected errors: full details in the server log, a generic message for the client
     console.error("Restaurants error:", err);
     return NextResponse.json({ error: "Something went wrong loading restaurants" }, { status: 500 });
   }

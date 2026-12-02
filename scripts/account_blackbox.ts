@@ -1,10 +1,5 @@
-// FR6, FR32, FR33, FR36: black-box tests for the Account module (PATCH /api/me, GET /api/orders/history and
-// GET /api/orders/history/[id]), using the five techniques. About half of roughly 56 candidate cases.
-// The Account page itself (changed-fields-only save, the toggle, View details in place) is covered by the
-// manual checklist in the module documentation.
-// Needs the dev server running and the seed loaded. Stop the order timer first (one test order is moved to
-// Delivered by this suite). Run: npx tsx scripts/account_blackbox.ts
-
+// FR6, FR32, FR33, FR36: black-box tests for the Account module (PATCH /api/me, GET /api/orders/history and GET /api/orders/history/[id]), using the five techniques. About half of roughly 56 candidate cases.
+// The Account page itself (changed-fields-only save, the toggle, View details in place) is covered by the manual checklist in the module documentation.
 import "./env";
 import oracledb from "oracledb";
 import { DEFAULT_DELIVERY_POINT } from "../lib/constants";

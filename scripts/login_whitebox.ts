@@ -1,8 +1,5 @@
 // FR3: white-box tests for login, one test per basis path of each graph in "diagrams/cfg/login.png":
-// POST /api/login (V(G) = 11), getDummyHash (2) and findUserForLogin (2); plus MC/DC for D8, the decision
-// that grants access. Path 7 needs the database to fail, so it is checked by scripts/outage_check.ts.
-// Needs the dev server running. Run: npx tsx scripts/login_whitebox.ts
-
+// POST /api/login (V(G) = 11), getDummyHash (2) and findUserForLogin (2); plus MC/DC for D8, the decision that grants access. Path 7 needs the database to fail, so it is checked by scripts/outage_check.ts.
 import "./env";
 import bcrypt from "bcrypt";
 import oracledb from "oracledb";

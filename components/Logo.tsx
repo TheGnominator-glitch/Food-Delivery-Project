@@ -1,9 +1,8 @@
 import { Jost } from "next/font/google";
 
-// The logo font: Jost Bold, a free Futura look-alike (Futura Bold itself is a paid font), loaded for the logo only
 const logoFont = Jost({ weight: "700", subsets: ["latin"] });
 
-// The "foodie" wordmark: "food" in purple and "ie" in mango, slanted 15° like italics.
+// The "foodie" wordmark
 // Screen readers get the name once, as an image named "foodie", instead of two separate pieces of text.
 export function Logo({ className = "" }: { className?: string }) {
   return (

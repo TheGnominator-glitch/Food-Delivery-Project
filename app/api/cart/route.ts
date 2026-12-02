@@ -14,7 +14,7 @@ export async function GET(request: NextRequest) {
     }
     return NextResponse.json(await getCart(userId), { status: 200 });
   } catch (err) {
-    // Unexpected errors: full details in the server log, a generic message for the client
+// Unexpected errors: full details in the server log, a generic message for the client
     console.error("Cart error:", err);
     return NextResponse.json({ error: "Something went wrong loading your cart" }, { status: 500 });
   }
@@ -23,20 +23,20 @@ export async function GET(request: NextRequest) {
 // FR14, FR15: POST /api/cart adds an item, with its quantity and choices, to the cart
 export async function POST(request: NextRequest) {
   try {
-    // FR16: only a logged-in user has a cart
+// FR16: only a logged-in user has a cart
     const userId = await getSessionUserId(request.cookies.get(SESSION_COOKIE)?.value);
     if (!userId) {
       return NextResponse.json({ error: "Not logged in" }, { status: 401 });
     }
 
-    // Read the body safely, so malformed JSON gets a 400 instead of crashing the handler
+// Read the body safely, so malformed JSON gets a 400 instead of crashing the handler
     let body;
     try {
       body = await request.json();
     } catch {
       return badRequest("Request body is not valid JSON");
     }
-    // The body must be a JSON object (not null, text or an array)
+// The body must be a JSON object 
     if (typeof body !== "object" || body === null || Array.isArray(body)) {
       return badRequest("Request body must be a JSON object");
     }
@@ -45,7 +45,7 @@ export async function POST(request: NextRequest) {
     const customizationIds = body.customizationIds === undefined ? [] : body.customizationIds;
     const extraIds = body.extraIds === undefined ? [] : body.extraIds;
 
-    // FR14: a real item, a quantity from 1 to 20, and lists of options without repeats
+// FR14: a real item, a quantity from 1 to 20, and lists of options without repeats
     if (!isId(menuItemId)) {
       return badRequest("menuItemId must be a menu item id");
     }
@@ -59,7 +59,7 @@ export async function POST(request: NextRequest) {
       return badRequest("extraIds must be a list of different option ids");
     }
 
-    // FR13, FR14: every choice must be an option this item actually offers
+// FR13, FR14: every choice must be an option this item actually offers
     const options = await findMenuItemOptions(menuItemId);
     if (!options) {
       return NextResponse.json({ error: "Menu item not found" }, { status: 404 });
@@ -71,7 +71,7 @@ export async function POST(request: NextRequest) {
       return badRequest("A chosen extra is not offered for this item");
     }
 
-    // FR14, FR17: save it; the same choices merge into one line, up to 20
+// FR14, FR17: save it; the same choices merge into one line, up to 20
     const result = await addCartItem(userId, menuItemId, quantity, customizationIds, extraIds);
     if (result.outcome === "over-limit") {
       return NextResponse.json(
@@ -84,7 +84,7 @@ export async function POST(request: NextRequest) {
       { status: 201 }
     );
   } catch (err) {
-    // Unexpected errors: full details in the server log, a generic message for the client
+// Unexpected errors: full details in the server log, a generic message for the client
     console.error("Add to cart error:", err);
     return NextResponse.json({ error: "Something went wrong updating your cart" }, { status: 500 });
   }

@@ -1,10 +1,6 @@
 // FR6, FR28, FR32, FR33, FR36: white-box tests for the Account module, one test per basis path of each of its
 // 8 graphs, plus MC/DC for the compound decisions of PATCH /api/me.
 // Graphs: diagrams/cfg/account_profile_cfg.png and diagrams/cfg/account_history_cfg.png
-// Paths that need the database to fail are checked by scripts/outage_check.ts.
-// Needs the dev server running and the seed loaded. Stop the order timer first (one test order is left
-// "On the way" while the suite runs). Run: npx tsx scripts/account_whitebox.ts
-
 import "./env";
 import oracledb from "oracledb";
 import { emailTakenByOther, updateProfile } from "../lib/userRepository";

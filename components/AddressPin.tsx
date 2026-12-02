@@ -5,8 +5,7 @@ import { DeliveryMap } from "@/components/DeliveryMap";
 import { DEFAULT_DELIVERY_POINT } from "@/lib/constants";
 import { isInServiceArea, OUTSIDE_SERVICE_AREA, type Point } from "@/lib/geo";
 
-// Why the pin starts where it does, when there is no saved point: still asking the browser, its location,
-// no location at all, or a location outside the service area
+// Why the pin starts where it does, when there is no saved point: still asking the browser, its location, no location at all, or a location outside the service area
 type Start = "locating" | "device" | "none" | "outside";
 
 // The hint above the map, for each way the pin can start
@@ -19,8 +18,7 @@ const HINT: Record<Start, string> = {
 };
 
 // FR1, FR6, FR28: the address, which is a pin on a map (Signup and Account; schema change 007).
-// With no saved point it starts at the browser's location, or at the city center if there is none (or it is
-// outside the service area); then `guessed` stays true until the user moves the pin, so the form can ask them to.
+// With no saved point it starts at the browser's location, or at the city center if there is none (or it is outside the service area); then `guessed` stays true until the user moves the pin, so the form can ask them to.
 export function AddressPin({
   point,
   onChange,
@@ -30,7 +28,7 @@ export function AddressPin({
 }) {
   const [start, setStart] = useState<Start>(point === null ? "locating" : "device");
 
-  // Only asks the browser for a location when there is no saved point to show
+// Only asks the browser for a location when there is no saved point to show
   useEffect(() => {
     if (point !== null) return;
     const fallback = (why: Start) => {
@@ -51,8 +49,8 @@ export function AddressPin({
       () => fallback("none"),
       { enableHighAccuracy: true, timeout: 10000 }
     );
-    // Runs once: later changes come from the map itself
-    // eslint-disable-next-line react-hooks/exhaustive-deps
+// Runs once: later changes come from the map itself
+// eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
   return (

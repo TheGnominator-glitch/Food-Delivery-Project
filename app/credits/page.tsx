@@ -20,21 +20,21 @@ export default function BuyCreditsPage() {
 }
 
 function BuyCredits() {
-  // FR5, FR21: requires a logged-in user; the balance comes from the database through /api/me
+// FR5, FR21: requires a logged-in user; the balance comes from the database through /api/me
   const user = useRequireUser();
   const router = useRouter();
-  // FR20: the origin to return to after paying, carried on to Card Details
+// FR20: the origin to return to after paying, carried on to Card Details
   const returnTo = safeReturnTo(useSearchParams().get("returnTo"));
   const [choice, setChoice] = useState<number | "custom">(CREDIT_PACKAGES[0]);
   const [custom, setCustom] = useState("");
 
   if (!user) return <LoadingScreen />;
 
-  // FR21: a package, or a custom whole number from 1 to 1000
+// FR21: a package, or a custom whole number from 1 to 1000
   const amount = choice === "custom" ? Number(custom) : choice;
   const amountValid = (choice !== "custom" || custom.trim() !== "") && isCreditAmount(amount);
 
-  // FR21: "Enter card details" carries the amount forward to the Card Details page
+// FR21: "Enter card details" carries the amount forward to the Card Details page
   function enterCardDetails() {
     const query = new URLSearchParams({ amount: String(amount), returnTo });
     router.push(`/credits/card?${query}`);

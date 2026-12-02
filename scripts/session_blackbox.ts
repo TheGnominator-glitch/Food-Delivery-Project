@@ -1,7 +1,4 @@
-// FR5, FR7: black-box tests for the session check (GET /api/me) and logout (POST /api/logout),
-// using the five techniques. About half of roughly 20 candidate cases.
-// Needs the dev server running. Run: npx tsx scripts/session_blackbox.ts
-
+// FR5, FR7: black-box tests for the session check (GET /api/me) and logout (POST /api/logout), using the five techniques. About half of roughly 20 candidate cases.
 import "./env";
 import oracledb from "oracledb";
 

@@ -1,8 +1,7 @@
 import { useId, type InputHTMLAttributes } from "react";
 
 // A labeled text input, shared by the Signup and Account forms so both look and behave the same.
-// The hint sits outside the label and is linked with aria-describedby, so screen readers announce the
-// field by its label alone and read the hint as its description.
+// The hint sits outside the label and is linked with aria-describedby, so screen readers announce the field by its label alone and read the hint as its description.
 export function Field({
   label,
   hint,

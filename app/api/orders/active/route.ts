@@ -11,7 +11,7 @@ export async function GET(request: NextRequest) {
     }
     return NextResponse.json({ order: await getActiveOrderSummary(userId) }, { status: 200 });
   } catch (err) {
-    // Unexpected errors: full details in the server log, a generic message for the client
+// Unexpected errors: full details in the server log, a generic message for the client
     console.error("Active order error:", err);
     return NextResponse.json({ error: "Something went wrong checking your orders" }, { status: 500 });
   }

@@ -1,4 +1,4 @@
-// NFR4: in-memory rate limiter for signup and login (resets on restart; one server process, as deployed)
+// NFR4: in-memory rate limiter for signup and login
 interface Entry {
   timestamps: number[];
   windowMs: number;
@@ -68,9 +68,7 @@ export function checkRateLimit(
   };
 }
 
-// NFR4: identify the client by IP. x-forwarded-for lists the addresses a request came through; the last one
-// is added by whatever reached the server (the tunnel, or Next.js itself), while earlier ones are sent by the
-// visitor and can be made up, so only the last one counts
+// NFR4: identify the client by IP. x-forwarded-for lists the addresses a request came through; the last one is added by whatever reached the server, while earlier ones are sent by the visitor and can be made up, so only the last one counts
 export function getClientIp(request: Request): string {
   const forwarded = request.headers.get("x-forwarded-for");
   if (forwarded) {

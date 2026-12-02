@@ -1,13 +1,11 @@
 // FR22: checks for the simulated card payment. Card details are only checked, never stored.
-
 // Spaces are allowed while typing a card number, so they are removed before checking
 export const cardDigits = (input: string) => input.replace(/ /g, "");
 
 // FR22: exactly 16 digits
 export const hasSixteenDigits = (digits: string) => /^\d{16}$/.test(digits);
 
-// FR22: the Luhn checksum every real card number carries. From the right, every second
-// digit is doubled (minus 9 if that passes 9); the total must be a multiple of 10.
+// FR22: the Luhn checksum every real card number carries. From the right, every second digit is doubled; the total must be a multiple of 10.
 export function passesLuhn(digits: string): boolean {
   let sum = 0;
   for (let i = 0; i < digits.length; i++) {

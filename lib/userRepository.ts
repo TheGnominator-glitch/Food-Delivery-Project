@@ -8,7 +8,7 @@ export interface NewUser {
   email: string;
   passwordHash: string;
   phone: string;
-  // FR1, FR28: the address, as a pin on the map (schema change 007)
+// FR1, FR28: the address, as a pin on the map 
   addressPoint: Point;
   notifyOptIn: boolean;
 }
@@ -25,7 +25,7 @@ export async function emailExists(email: string): Promise<boolean> {
   });
 }
 
-// FR2: check for an existing national ID (the primary key)
+// FR2: check for an existing ID
 export async function idExists(id: string): Promise<boolean> {
   return withConnection(async (connection) => {
     const result = await connection.execute(
@@ -37,8 +37,7 @@ export async function idExists(id: string): Promise<boolean> {
   });
 }
 
-// FR1, FR2: what createUser did. Two signups with the same email or ID can both pass the route's checks
-// at the same moment; the database's own uniqueness rules then let only the first one in.
+// FR1, FR2: what createUser did. Two signups with the same email or ID can both pass the route's checks at the same moment; the database's own uniqueness rules then let only the first one in.
 export type CreateUserOutcome = "created" | "email-taken" | "id-taken";
 
 // FR1, FR2: create the account, answering with the duplicate (email or ID) instead of failing on one
@@ -47,8 +46,9 @@ export async function createUser(user: NewUser): Promise<CreateUserOutcome> {
     await insertUser(user);
     return "created";
   } catch (err) {
-    if ((err as { errorNum?: number }).errorNum !== 1) throw err; // anything but ORA-00001 (unique constraint)
-    // FR2: the other signup's row is committed by now, so looking it up tells which rule stopped this one
+// anything but ORA-00001 (unique constraint)
+    if ((err as { errorNum?: number }).errorNum !== 1) throw err; 
+// FR2: the other signup's row is committed by now, so looking it up tells which rule stopped this one
     return (await emailExists(user.email)) ? "email-taken" : "id-taken";
   }
 }
@@ -101,9 +101,9 @@ export interface PublicUser {
   phone: string;
   creditBalance: number;
   notifyOptIn: boolean;
-  // FR34: the linked Discord account's username, or null if none is connected (the Discord ID is never sent out)
+// FR34: the linked Discord account's username, or null if none is connected (the Discord ID is never sent out)
   discordUsername: string | null;
-  // FR1, FR28: the address, as a pin on the map; null only for accounts created before it was asked for
+// FR1, FR28: the address, as a pin on the map; null only for accounts created before it was asked for
   addressLat: number | null;
   addressLng: number | null;
 }
@@ -127,7 +127,7 @@ export async function findUserById(id: string): Promise<PublicUser | null> {
       phone: String(phone),
       creditBalance: Number(creditBalance),
       notifyOptIn: Number(notifyOptIn) === 1,
-      // A linked account with no username stored still shows as connected
+// A linked account with no username stored still shows as connected
       discordUsername: discordUserId === null ? null : String(discordUsername ?? ""),
       addressLat: lat === null ? null : Number(lat),
       addressLng: lng === null ? null : Number(lng),
@@ -156,8 +156,7 @@ export interface ProfileChanges {
   notifyOptIn?: boolean;
 }
 
-// FR6, FR28, FR36: save the changed fields. Only fixed column names are joined into the SQL; every value is a
-// bind variable. Returns false if Oracle's UNIQUE rule refused the email (taken at the same moment).
+// FR6, FR28, FR36: save the changed fields. Only fixed column names are joined into the SQL; every value is a bind variable. Returns false if Oracle's UNIQUE rule refused the email (taken at the same moment).
 export async function updateProfile(userId: string, changes: ProfileChanges): Promise<boolean> {
   const columns: Record<keyof ProfileChanges, string> = {
     name: "name", email: "email", phone: "phone",
@@ -178,13 +177,14 @@ export async function updateProfile(userId: string, changes: ProfileChanges): Pr
       await connection.execute(`UPDATE users SET ${sets.join(", ")} WHERE id = :userId`, binds, { autoCommit: true });
       return true;
     } catch (err) {
-      if ((err as { errorNum?: number }).errorNum === 1) return false; // ORA-00001: unique constraint
+// ORA-00001: unique constraint
+      if ((err as { errorNum?: number }).errorNum === 1) return false; 
       throw err;
     }
   });
 }
 
-// FR34: link a Discord account (after Discord confirmed who the user is), or unlink it with null
+// FR34: link a Discord account, or unlink it with null
 export async function setDiscordAccount(userId: string, account: { id: string; username: string } | null): Promise<void> {
   return withConnection(async (connection) => {
     await connection.execute(

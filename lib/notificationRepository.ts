@@ -50,8 +50,7 @@ export async function expireUnlinked(): Promise<number> {
   });
 }
 
-// NFR8: the messages ready to send now, oldest first: pending, for an opted-in user with Discord connected,
-// and either never tried or last tried at least a minute ago
+// NFR8: the messages ready to send now, oldest first: pending, for an opted-in user with Discord connected, and either never tried or last tried at least a minute ago
 export async function listDueMessages(): Promise<number[]> {
   return withConnection(async (connection) => {
     const result = await connection.execute(
@@ -71,7 +70,8 @@ export interface QueuedMessage {
   type: string;
   orderId: number | null;
   orderTotal: number | null;
-  createdAt: string; // formatted by Oracle, from its own clock
+// formatted by Oracle, from its own clock
+  createdAt: string; 
   firstName: string;
   discordUserId: string;
 }
@@ -83,7 +83,7 @@ export type DeliveryResult = "sent" | "retry" | "failed" | "skipped";
 // A row that is no longer due (sent, cancelled, opted out, disconnected) is skipped untouched.
 export async function deliverMessage(id: number, send: (message: QueuedMessage) => Promise<void>): Promise<DeliveryResult> {
   return withConnection(async (connection) => {
-    // Lock the queue row alone (no joins), so the lock is as simple as Oracle allows
+// Lock the queue row alone, so the lock is as simple as Oracle allows
     const locked = await connection.execute(
       `SELECT retry_count FROM notification_queue WHERE id = :id AND status = 'pending' FOR UPDATE SKIP LOCKED`,
       { id }
@@ -124,7 +124,7 @@ export async function deliverMessage(id: number, send: (message: QueuedMessage) 
       );
       outcome = "sent";
     } catch (err) {
-      // NFR8: up to 3 retries; the failure after the third retry is permanent
+// NFR8: up to 3 retries; the failure after the third retry is permanent
       outcome = retryCount < NOTIFY_MAX_RETRIES ? "retry" : "failed";
       await connection.execute(
         `UPDATE notification_queue

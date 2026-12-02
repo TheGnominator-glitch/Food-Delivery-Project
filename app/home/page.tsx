@@ -7,9 +7,9 @@ import { firstName, formatCredits } from "@/lib/format";
 
 const buttonClass = "btn mt-3 block px-4 py-3";
 
-// Home: greets the user and shows the Restaurants, Account and Orders buttons (system flow line 5)
+// Home: greets the user and shows the Restaurants, Account and Orders buttons 
 export default function HomePage() {
-  // FR5: requires a logged-in user
+// FR5: requires a logged-in user
   const user = useRequireUser();
 
   if (!user) {

@@ -9,8 +9,7 @@ function isHidden(path: string): boolean {
   return path === "/" || path === "/login" || path === "/orders" || path.startsWith("/account");
 }
 
-// FR31: the active-order banner. Checked on every page load (system flow): any order not yet Delivered
-// shows the banner with a link to the Order Tracking page; otherwise it is hidden.
+// FR31: the active-order banner. Checked on every page load: any order not yet Delivered shows the banner with a link to the Order Tracking page; otherwise it is hidden.
 export function OrderBanner() {
   const pathname = usePathname();
   const hidden = isHidden(pathname);
@@ -22,7 +21,8 @@ export function OrderBanner() {
     fetch("/api/orders/active")
       .then(async (res) => {
         const data = res.ok ? await res.json() : null;
-        if (!cancelled) setStatus(data?.order ? data.order.status : null); // null: none, or not logged in
+// null: none, or not logged in
+        if (!cancelled) setStatus(data?.order ? data.order.status : null); 
       })
       .catch(() => {});
     return () => {

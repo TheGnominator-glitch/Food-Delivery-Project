@@ -1,7 +1,4 @@
 // FR14-FR17: black-box tests for the cart API, using the five techniques.
-// About half of roughly 40 candidate cases.
-// Needs the dev server running and the seed loaded. Run: npx tsx scripts/cart_blackbox.ts
-
 import "./env";
 import oracledb from "oracledb";
 

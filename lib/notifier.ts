@@ -33,7 +33,7 @@ export interface NotifyReport {
   expired: number;
 }
 
-// FR4, FR24, FR27, NFR8, NFR9: one round of sending, run by the timer on every tick (decision).
+// FR4, FR24, FR27, NFR8, NFR9: one round of sending, run by the timer on every tick.
 // Without Discord settings nothing is sent and every message stays queued (FR35, NFR6).
 export async function runNotifications(): Promise<NotifyReport> {
   const report: NotifyReport = { configured: false, sent: 0, retried: 0, failed: 0, cancelled: 0, expired: 0 };

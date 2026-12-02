@@ -6,18 +6,18 @@ Customer's perspective only.
 
 ## Tech stack
 
-- **Next.js 16** (App Router) with **React 19** and **TypeScript**
-- **Tailwind CSS 4**
-- **Oracle Database XE**, accessed with **node-oracledb** in thin mode
-- **bcrypt** for password hashing
-- **Leaflet** with OpenStreetMap tiles for the maps, and **OSRM** for road routes
-- **Discord** (OAuth2 and a bot) for notifications
+- Next.js 16 with React 19 and TypeScript
+- Tailwind CSS 4
+- Oracle Database XE, accessed with node-oracledb in thin mode
+- bcrypt for password hashing
+- Leaflet with OpenStreetMap tiles for the maps, and OSRM for road routes
+- Discord for notifications
 
 ## Prerequisites
 
-- Windows with **WSL2** running Ubuntu
-- **Node.js 24**, installed inside Ubuntu through nvm
-- **Oracle Database XE** and **SQL Developer**, installed on Windows
+- Windows with WSL2 running Ubuntu
+- Node.js 24, installed inside Ubuntu through nvm
+- Oracle Database XE and SQL Developer, installed on Windows
 
 ## Setup
 
@@ -45,7 +45,7 @@ ALTER USER C##foodie QUOTA UNLIMITED ON USERS;
 
 In SQL Developer, connect as `C##foodie`, open `database/foodie_schema.sql` and run it as a script. It should creates 18 tables.
 
-**Schema changes.** Later changes to the tables come as numbered files in `database/` (for example `002_cart_quantity_check.sql`). A database created from the current `foodie_schema.sql` already includes them all. A database created earlier needs each new file run once, as `C##foodie`, in number order.
+Schema changes. Later changes to the tables come as numbered files in `database/`. A database created from the current `foodie_schema.sql` already includes them all. A database created earlier needs each new file run once, as `C##foodie`, in number order.
 
 ### 4. Let WSL reach Oracle (Optional step)
 
@@ -107,9 +107,9 @@ On every tick the timer also sends the queued Discord notifications. Without the
 
 ### 10. Other devices 
 
-For a presentation, the laptop runs everything (Oracle, the app and the timer) and visitors open Foodie on their phones through a free [Tailscale Funnel](https://tailscale.com/kb/1223/funnel) address. Phones need that https address: browsers only share their location and keep the login cookie on https pages (or on `http://localhost`, on the laptop itself).
+The main device runs everything and visitors open Foodie on their phones through a free [Tailscale Funnel](https://tailscale.com/kb/1223/funnel) address. Phones need that https address: browsers only share their location and keep the login cookie on https pages.
 
-1. **Run the production version.**
+1. Run the production version.
 
    ```bash
    npm run build
@@ -120,15 +120,15 @@ For a presentation, the laptop runs everything (Oracle, the app and the timer) a
    npx tsx worker/timer.ts
    ```
 
-2. **Open the tunnel.** In the [admin console](https://login.tailscale.com/admin/dns), turn on **MagicDNS** and **HTTPS Certificates**. Then, in PowerShell:
+2. Open the tunnel. In the [admin console](https://login.tailscale.com/admin/dns), turn on MagicDNS and HTTPS Certificates. Then, in PowerShell:
 
    ```powershell
    tailscale funnel 3000
    ```
 
    The first time, it asks to allow Funnel for this device and gives a link to do so. It then prints the public address, `https://<laptop>.<tailnet>.ts.net`, which stays the same every time.
-3. **Point Discord at the address.** In the [Developer Portal](https://discord.com/developers/applications), add `https://<laptop>.<tailnet>.ts.net/api/discord/callback` under **OAuth2 → Redirects**. In `.env.local`, set `DISCORD_REDIRECT_URI` to the same address and restart `npm run start`.
-4. **Share the address.** Visitors open `https://<laptop>.<tailnet>.ts.net` on their phones. On the laptop itself, `http://localhost:3000` keeps working.
+3. Point Discord at the address. In the [Developer Portal](https://discord.com/developers/applications), add `https://<laptop>.<tailnet>.ts.net/api/discord/callback` under OAuth2 Redirects. In `.env.local`, set `DISCORD_REDIRECT_URI` to the same address and restart `npm run start`.
+4. Share the address. Visitors open `https://<laptop>.<tailnet>.ts.net` on their phones. On the main device itself, `http://localhost:3000` keeps working.
 
 ## Scripts
 
@@ -147,7 +147,7 @@ Run every script from the project root.
 
 Each module has a black box suite and a white box suite. Both need the dev server running, and the restaurant and menu suites also need the seed loaded. The control flow graph for each white box suite is in `diagrams/cfg/`.
 
-| Module | Black-box | White-box |
+| Module | Black box | White box |
 |---|---|---|
 | Signup | `npx tsx scripts/signup_blackbox.ts` | `npx tsx scripts/signup_whitebox.ts` |
 | Login | `npx tsx scripts/login_blackbox.ts` | `npx tsx scripts/login_whitebox.ts` |
@@ -163,7 +163,7 @@ Each module has a black box suite and a white box suite. Both need the dev serve
 
 White box paths that only a database failure can reach are checked separately: stop the `OracleServiceXE` service in Windows, run `npx tsx scripts/outage_check.ts` with the dev server running, then start the service again.
 
-The tests create accounts whose IDs start with `TST` (and, for the menu, a temporary restaurant named `TST…`) and delete them, with their carts, when they finish. 
+The tests create accounts whose IDs start with `TST` and delete them, with their carts, when they finish. 
 
 ## Project structure
 

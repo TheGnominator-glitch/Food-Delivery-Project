@@ -1,8 +1,5 @@
 // FR21, FR22, FR25: black-box tests for buying credits (POST /api/credits/purchase), using the five techniques.
-// About half of roughly 44 candidate cases. The two pages (Buy Credits, Card Details) are covered by the
-// manual checklist in the module documentation.
-// Needs the dev server running. Run: npx tsx scripts/credits_blackbox.ts
-
+// About half of roughly 44 candidate cases. The two pages (Buy Credits, Card Details) are covered by the manual checklist in the module documentation.
 import "./env";
 import oracledb from "oracledb";
 

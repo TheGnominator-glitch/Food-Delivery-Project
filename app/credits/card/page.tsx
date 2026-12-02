@@ -20,25 +20,25 @@ export default function CardDetailsPage() {
 }
 
 function CardDetails() {
-  // FR5: requires a logged-in user
+// FR5: requires a logged-in user
   const user = useRequireUser();
   const router = useRouter();
   const params = useSearchParams();
-  // FR20: the origin to return to after paying
+// FR20: the origin to return to after paying
   const returnTo = safeReturnTo(params.get("returnTo"));
-  // FR21: the amount carried forward from Buy Credits (the server checks it again)
+// FR21: the amount carried forward from Buy Credits (the server checks it again)
   const amount = parseWholeNumber(params.get("amount")) ?? NaN;
   const amountValid = isCreditAmount(amount);
   const [paying, setPaying] = useState(false);
   const [error, setError] = useState("");
-  // FR22: the expiry as shown in its field, with the "/" added automatically
+// FR22: the expiry as shown in its field, with the "/" added automatically
   const [expiry, setExpiry] = useState("");
 
   if (!user) return <LoadingScreen />;
 
   const changeAmount = `/credits?${new URLSearchParams({ returnTo })}`;
 
-  // A missing or invalid amount (e.g. a hand-edited link) goes back to choosing one
+// A missing or invalid amount (e.g. a hand-edited link) goes back to choosing one
   if (!amountValid) {
     return (
       <main className="px-6 py-8 sm:py-12">
@@ -52,7 +52,7 @@ function CardDetails() {
     );
   }
 
-  // FR21, FR22, FR25: "Confirm purchase" adds the credits, logs the transaction, and returns to the origin
+// FR21, FR22, FR25: "Confirm purchase" adds the credits, logs the transaction, and returns to the origin
   async function handleSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     const form = new FormData(event.currentTarget);
@@ -159,10 +159,7 @@ function CardField({
   );
 }
 
-// FR22: phones' number keyboards have no "/", so the expiry field adds it as the user types. Only digits are
-// kept: "1225" becomes "12/25", a single month digit above 1 becomes "05/", and a browser's autofilled
-// "12/2027" becomes "12/27" (so the field has no maxLength: it would cut that to "12/20" first). Deleting the
-// "/" deletes it, instead of the field adding it straight back.
+// FR22: phones' number keyboards have no "/", so the expiry field adds it as the user types. Only digits are kept: "1225" becomes "12/25", a single month digit above 1 becomes "05/", and a browser's autofilled "12/2027" becomes "12/27" (so the field has no maxLength: it would cut that to "12/20" first). Deleting the "/" deletes it, instead of the field adding it straight back.
 function formatExpiry(typed: string, previous: string): string {
   const all = typed.replace(/\D/g, "");
   const digits = all.length >= 6 ? all.slice(0, 2) + all.slice(4, 6) : all.slice(0, 4);

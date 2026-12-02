@@ -1,10 +1,5 @@
-// FR26-FR31, NFR6, NFR7: black-box tests for order tracking, using the five techniques. About half of roughly
-// 42 candidate cases. Orders are aged by moving their placing time back, at the website's SIMULATION_SPEED,
-// so nothing waits on the clock; a fake OSRM server inside this script stands in for the real one.
-// Needs the dev server running and the seed loaded. STOP THE ORDER TIMER FIRST, and let any of your own
-// orders finish: this suite runs the timer's tick, which moves every unfinished order.
-// Run: npx tsx scripts/tracking_blackbox.ts
-
+// FR26-FR31, NFR6, NFR7: black-box tests for order tracking, using the five techniques. About half of roughly 42 candidate cases. Orders are aged by moving their placing time back, at the web app's SIMULATION_SPEED, so nothing waits on the clock; a fake OSRM server inside this script stands in for the real one.
+// Needs the dev server running and the seed loaded. STOP THE ORDER TIMER FIRST, and let any of your own orders finish: this suite runs the timer's tick, which moves every unfinished order.
 import "./env";
 import http from "http";
 import type { AddressInfo } from "net";

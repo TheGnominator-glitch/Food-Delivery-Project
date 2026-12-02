@@ -9,9 +9,11 @@ import { haversineKm, toStoredPrecision, type Point } from "./geo";
 
 // FR28: a delivery route, stored as JSON in orders.route
 export interface Route {
-  source: "osrm" | "straight"; // NFR7: "straight" when OSRM was unavailable
+// NFR7: "straight" when OSRM was unavailable
+  source: "osrm" | "straight"; 
   distanceKm: number;
-  points: [number, number][]; // [lat, lng], from the first pickup to the delivery point
+// [lat, lng], from the first pickup to the delivery point
+  points: [number, number][]; 
 }
 
 // Rounds away floating-point noise before rounding up, so 6.0000000001 minutes stays 6
@@ -51,7 +53,7 @@ export function parseRoute(text: string | null): Route | null {
   }
 }
 
-// FR29: the point a given distance along the route (clamped to its start and end)
+// FR29: the point a given distance along the route 
 export function pointAlong(route: Route, km: number): Point {
   const pts = route.points;
   let remaining = Math.max(0, km);

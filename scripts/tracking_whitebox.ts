@@ -1,12 +1,6 @@
-// FR26-FR31, NFR2, NFR7: white-box tests for order tracking, one test per basis path of each of its 18 graphs,
-// plus MC/DC for its compound decisions. Graphs: diagrams/cfg/tracking_routes_cfg.png, tracking_timer_cfg.png,
-// tracking_simulation_cfg.png and tracking_data_cfg.png
+// FR26-FR31, NFR2, NFR7: white-box tests for order tracking, one test per basis path of each of its 18 graphs, plus MC/DC for its compound decisions. 
 // A fake OSRM server runs inside this script, so the tests never call the real routing service.
 // Paths that need the database to fail are checked by scripts/outage_check.ts.
-// Needs the dev server running and the seed loaded. STOP THE ORDER TIMER FIRST, and let any of your own
-// orders finish: this suite runs the timer's tick, which moves every unfinished order.
-// Run: npx tsx scripts/tracking_whitebox.ts
-
 import "./env";
 import http from "http";
 import type { AddressInfo } from "net";

@@ -8,7 +8,7 @@ import { loadOrderLines } from "./historyRepository";
 // The route column is a CLOB; this reads it as plain text
 const ROUTE_AS_TEXT = { fetchInfo: { ROUTE: { type: oracledb.STRING } } };
 
-// FR26, FR27: a notification for each status the timer reaches (Placed is queued by checkout)
+// FR26, FR27: a notification for each status the timer reaches 
 const NOTIFICATION_TYPES: Partial<Record<OrderStatus, string>> = {
   "Driver Assigned": "driver_assigned",
   "On the way": "on_the_way",
@@ -55,8 +55,7 @@ export interface TrackingItem {
   extras: string[];
 }
 
-// FR30: everything the Order Tracking page loads (system flow: status, items, restaurants,
-// delivery point, driver position and full route), plus the simulated clock for the ETA
+// FR30: everything the Order Tracking page loads (system flow: status, items, restaurants, delivery point, driver position and full route), plus the simulated clock for the ETA
 export interface TrackingOrder {
   id: number;
   status: OrderStatus;
@@ -64,7 +63,8 @@ export interface TrackingOrder {
   deliveryPoint: Point;
   driver: Point | null;
   route: Route | null;
-  elapsedMinutes: number; // real minutes since the order was placed, by Oracle's clock
+// real minutes since the order was placed, by Oracle's clock
+  elapsedMinutes: number; 
   restaurants: Stop[];
   items: TrackingItem[];
 }
@@ -84,7 +84,7 @@ export async function getTrackingOrder(userId: string, orderId: number | null): 
     const row = (result.rows as unknown[][])[0];
     if (!row) return null;
     const [id, status, total, dLat, dLng, drLat, drLng, route, elapsed] = row;
-    // The same items as Past orders, without the prices (the page only lists what is coming)
+// The same items as Past orders, without the prices (the page only lists what is coming)
     const lines = await loadOrderLines(connection, Number(id));
     return {
       id: Number(id),
@@ -108,11 +108,13 @@ export interface UnfinishedOrder {
   userId: string;
   status: OrderStatus;
   route: Route | null;
-  routeStored: boolean; // true even if the stored text could not be read
+// true even if the stored text could not be read
+  routeStored: boolean; 
   deliveryPoint: Point;
   driver: Point | null;
   optedIn: boolean;
-  elapsedMinutes: number; // real minutes since the order was placed, by Oracle's clock
+// real minutes since the order was placed, by Oracle's clock
+  elapsedMinutes: number; 
 }
 
 // FR26: every order that is not yet Delivered, oldest first
@@ -152,8 +154,7 @@ export async function saveRoute(orderId: number, route: Route): Promise<boolean>
   });
 }
 
-// FR26, FR27, FR29: move an order to its next status and driver position in one transaction. It only
-// applies if the order still has the status the timer read, so a second timer can never repeat a change.
+// FR26, FR27, FR29: move an order to its next status and driver position in one transaction. It only applies if the order still has the status the timer read, so a second timer can never repeat a change.
 // A notification is queued when the status changes and the user opted in (FR34, NFR9).
 export async function saveProgress(
   order: Pick<UnfinishedOrder, "id" | "userId" | "status" | "optedIn">,
@@ -172,7 +173,8 @@ export async function saveProgress(
         oldStatus: order.status,
       }
     );
-    if (result.rowsAffected !== 1) return false; // closing without commit changes nothing
+// closing without commit changes nothing
+    if (result.rowsAffected !== 1) return false; 
     const type = NOTIFICATION_TYPES[next];
     if (next !== order.status && order.optedIn && type) {
       await connection.execute(

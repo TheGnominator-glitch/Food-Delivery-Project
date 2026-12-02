@@ -1,8 +1,5 @@
 // FR8-FR11: black-box tests for restaurant discovery (GET /api/restaurants), using the five techniques.
-// About half of roughly 28 candidate cases. State transitions of the location request happen in the
-// browser, so they are covered by the manual checklist in the module documentation.
-// Needs the dev server running and the seed loaded. Run: npx tsx scripts/restaurants_blackbox.ts
-
+// About half of roughly 28 candidate cases. State transitions of the location request happen in the browser, so they are covered by the manual checklist in the module documentation.
 // Makes this file a module, so its names do not clash with the other scripts
 export {};
 

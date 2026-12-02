@@ -1,8 +1,4 @@
-// FR4, FR24, FR27, FR34, FR35: black-box tests for the Notifications module, using the five techniques
-// (about half of roughly 60 candidate cases). Queueing is checked through the real endpoints; sending runs one
-// round of the timer's sender in this process, against a fake Discord (scripts/fakeDiscord.ts).
-// Needs the dev server running and the timer stopped. Run: npx tsx scripts/notify_blackbox.ts
-
+// FR4, FR24, FR27, FR34, FR35: black-box tests for the Notifications module, using the five techniques. Queueing is checked through the real endpoints; sending runs one round of the timer's sender in this process, against a fake Discord (scripts/fakeDiscord.ts).
 import "./env";
 import oracledb from "oracledb";
 import { NextRequest } from "next/server";

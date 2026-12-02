@@ -1,5 +1,4 @@
-// The rules for account fields, shared by signup (FR1) and profile editing (FR6), so the two can never disagree
-
+// The rules for account fields, shared by signup and profile editing, so the two can never disagree
 // NFR5: accepted email and phone formats
 export const EMAIL_REGEX = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 export const PHONE_REGEX = /^\+?[0-9]{7,15}$/;

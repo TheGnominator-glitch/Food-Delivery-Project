@@ -1,6 +1,6 @@
 import { withConnection } from "./db";
 
-// FR21, FR25: add the credits and record the purchase together, then return the new balance.
+// FR21, FR25: add the credits and record the purchase together, then return the new balance
 // Either both changes are saved or neither is, so the balance always matches the transaction history.
 export async function purchaseCredits(userId: string, amount: number): Promise<number> {
   return withConnection(async (connection) => {

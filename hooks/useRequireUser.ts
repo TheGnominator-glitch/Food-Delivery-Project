@@ -11,9 +11,9 @@ export interface CurrentUser {
   phone: string;
   creditBalance: number;
   notifyOptIn: boolean;
-  // FR34: the linked Discord account's username, or null if none is connected
+// FR34: the linked Discord account's username, or null if none is connected
   discordUsername: string | null;
-  // FR1, FR28: the address, as a pin on the map; null only for accounts created before it was asked for
+// FR1, FR28: the address, as a pin on the map; null only for accounts created before it was asked for
   addressLat: number | null;
   addressLng: number | null;
 }
