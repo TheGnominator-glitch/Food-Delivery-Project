@@ -49,7 +49,7 @@ function groupByRestaurant(items: CartLine[]) {
 
 // Cart page: FR15-FR17
 export default function CartPage() {
-// FR5: requires a logged-in user
+  // FR5: requires a logged-in user
   const user = useRequireUser();
   const [cart, setCart] = useState<Cart | null>(null);
   const [error, setError] = useState("");
@@ -61,7 +61,7 @@ export default function CartPage() {
       .catch(() => setError("Could not load your cart. Try again."));
   }, []);
 
-// FR16: change or remove a line, then reload the cart so prices come from the server
+  // FR16: change or remove a line, then reload the cart so prices come from the server
   async function change(lineId: number, request: RequestInit) {
     setBusyId(lineId);
     setError("");

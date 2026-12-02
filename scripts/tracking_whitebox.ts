@@ -1,4 +1,4 @@
-// FR26-FR31, NFR2, NFR7: white-box tests for order tracking, one test per basis path of each of its 18 graphs, plus MC/DC for its compound decisions. 
+// FR26-FR31, NFR2, NFR7: white-box tests for order tracking, one test per basis path of each of its 18 graphs, plus MC/DC for its compound decisions.
 // A fake OSRM server runs inside this script, so the tests never call the real routing service.
 // Paths that need the database to fail are checked by scripts/outage_check.ts.
 import "./env";

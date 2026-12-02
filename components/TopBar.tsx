@@ -5,7 +5,7 @@ import { usePathname } from "next/navigation";
 import { Logo } from "@/components/Logo";
 import { CartLink } from "@/components/CartLink";
 
-// Where the bar is hidden: the Load page, and Login, which has its own large logo 
+// Where the bar is hidden: the Load page, and Login, which has its own large logo
 function isHidden(path: string): boolean {
   return path === "/" || path === "/login";
 }
@@ -15,7 +15,7 @@ export function TopBar() {
   const pathname = usePathname();
   if (isHidden(pathname)) return null;
   return (
-// Same side padding and width as the pages, so the logo lines up with the page content below it
+    // Same side padding and width as the pages, so the logo lines up with the page content below it
     <header className="sticky top-0 z-10 border-b border-rule bg-white px-6">
       <div className="mx-auto flex h-14 max-w-md items-center justify-between">
         <Link href="/home" aria-label="foodie, Home" className="text-[1.75rem] leading-none">

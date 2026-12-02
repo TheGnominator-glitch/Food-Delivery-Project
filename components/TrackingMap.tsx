@@ -31,7 +31,7 @@ export function TrackingMap(props: TrackingMapProps) {
   const creditedRef = useRef(false);
   const latest = useRef(props);
 
-// Puts the latest route and driver on the map 
+  // Puts the latest route and driver on the map
   function sync() {
     const L = leafletRef.current;
     const map = mapRef.current;
@@ -55,7 +55,7 @@ export function TrackingMap(props: TrackingMapProps) {
     }
   }
 
-// Leaflet needs the browser, so it is loaded here, after the page is on screen, and created once
+  // Leaflet needs the browser, so it is loaded here, after the page is on screen, and created once
   useEffect(() => {
     let cancelled = false;
     let fixed: LayerGroup | null = null;
@@ -88,15 +88,15 @@ export function TrackingMap(props: TrackingMapProps) {
       driverRef.current = null;
       creditedRef.current = false;
     };
-// The map is built once; later changes arrive through the effect below
+    // The map is built once; later changes arrive through the effect below
   }, []);
 
-// NFR2: every new position from the page moves the driver; the route is drawn once it exists
+  // NFR2: every new position from the page moves the driver; the route is drawn once it exists
   useEffect(() => {
     latest.current = props;
     sync();
   });
 
-// isolate: Leaflet's layers use high z-indexes, so the map keeps them to itself and never covers the top bar or banner
+  // isolate: Leaflet's layers use high z-indexes, so the map keeps them to itself and never covers the top bar or banner
   return <div ref={containerRef} className="isolate h-72 w-full overflow-hidden border border-line" />;
 }

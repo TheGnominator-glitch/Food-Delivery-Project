@@ -34,7 +34,7 @@ export const toStoredPrecision = (p: Point): Point => ({
   lng: Math.round(p.lng * 1e6) / 1e6,
 });
 
-// Straight-line distance in km via the haversine formula 
+// Straight-line distance in km via the haversine formula
 export function haversineKm(a: Point, b: Point): number {
   const rad = Math.PI / 180;
   const dLat = (b.lat - a.lat) * rad;
@@ -58,7 +58,7 @@ export function planDelivery(restaurants: Stop[], destination: Point): DeliveryP
     const next = i + 1 < pickups.length ? pickups[i + 1] : destination;
     km += haversineKm(pickups[i], next);
   }
-// Rounded to metres first, so floating-point noise cannot push a whole km up by one
+  // Rounded to metres first, so floating-point noise cannot push a whole km up by one
   const distanceKm = Math.round(km * 1000) / 1000;
   return {
     pickups,

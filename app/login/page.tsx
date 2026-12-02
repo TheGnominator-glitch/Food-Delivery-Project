@@ -8,7 +8,7 @@ import { Logo } from "@/components/Logo";
 import { LoadingScreen } from "@/components/LoadingScreen";
 import type { Point } from "@/lib/geo";
 
-// The page's two modes, chosen by the user with a toggle 
+// The page's two modes, chosen by the user with a toggle
 type Mode = "login" | "signup";
 
 // Signup/Login page: FR1 (sign up) and FR3 (log in)
@@ -17,11 +17,11 @@ export default function LoginPage() {
   const [mode, setMode] = useState<Mode>("login");
   const [error, setError] = useState("");
   const [busy, setBusy] = useState(false);
-// FR1, FR28: the address's pin, and whether it is still only the city-center guess
+  // FR1, FR28: the address's pin, and whether it is still only the city-center guess
   const [pin, setPin] = useState<Point | null>(null);
   const [pinGuessed, setPinGuessed] = useState(false);
 
-// FR5: someone already logged in has nothing to do here, so they go straight to Home. Until the check answers, the page shows "Loading…"; if it cannot be made, the form appears as usual.
+  // FR5: someone already logged in has nothing to do here, so they go straight to Home. Until the check answers, the page shows "Loading…"; if it cannot be made, the form appears as usual.
   const [checking, setChecking] = useState(true);
   useEffect(() => {
     fetch("/api/me")
@@ -34,11 +34,11 @@ export default function LoginPage() {
     setError("");
   }
 
-// FR1, FR3: send the form to /api/signup or /api/login
+  // FR1, FR3: send the form to /api/signup or /api/login
   async function handleSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     setError("");
-// FR1, FR28: never save the city-center guess as someone's address
+    // FR1, FR28: never save the city-center guess as someone's address
     if (mode === "signup" && (!pin || pinGuessed)) {
       setError("Move the pin to where your address is");
       return;
@@ -57,7 +57,7 @@ export default function LoginPage() {
             phone: form.get("phone"),
             addressLat: pin?.lat,
             addressLng: pin?.lng,
-// FR34: only an explicitly ticked box counts as consent
+            // FR34: only an explicitly ticked box counts as consent
             notifyOptIn: form.get("notifyOptIn") === "on",
           };
 
@@ -68,14 +68,14 @@ export default function LoginPage() {
         body: JSON.stringify(body),
       });
       if (res.ok) {
-// FR34: a new user who ticked the box goes straight on to connect Discord, then lands on Home.
-// A full page load (not the router): the address is an API route that sends the browser on to Discord.
+        // FR34: a new user who ticked the box goes straight on to connect Discord, then lands on Home.
+        // A full page load (not the router): the address is an API route that sends the browser on to Discord.
         if (mode === "signup" && form.get("notifyOptIn") === "on") {
-// eslint-disable-next-line @next/next/no-location-assign-relative-destination, an API route, not a page
+          // eslint-disable-next-line @next/next/no-location-assign-relative-destination -- an API route, not a page
           window.location.href = "/api/discord/connect?returnTo=/home";
           return;
         }
-// FR5: both endpoints set the session cookie, so the user lands logged in
+        // FR5: both endpoints set the session cookie, so the user lands logged in
         router.replace("/home");
         return;
       }

@@ -8,7 +8,7 @@ export interface NewUser {
   email: string;
   passwordHash: string;
   phone: string;
-// FR1, FR28: the address, as a pin on the map 
+  // FR1, FR28: the address, as a pin on the map
   addressPoint: Point;
   notifyOptIn: boolean;
 }
@@ -46,9 +46,9 @@ export async function createUser(user: NewUser): Promise<CreateUserOutcome> {
     await insertUser(user);
     return "created";
   } catch (err) {
-// anything but ORA-00001 (unique constraint)
-    if ((err as { errorNum?: number }).errorNum !== 1) throw err; 
-// FR2: the other signup's row is committed by now, so looking it up tells which rule stopped this one
+    // anything but ORA-00001 (unique constraint)
+    if ((err as { errorNum?: number }).errorNum !== 1) throw err;
+    // FR2: the other signup's row is committed by now, so looking it up tells which rule stopped this one
     return (await emailExists(user.email)) ? "email-taken" : "id-taken";
   }
 }
@@ -101,9 +101,9 @@ export interface PublicUser {
   phone: string;
   creditBalance: number;
   notifyOptIn: boolean;
-// FR34: the linked Discord account's username, or null if none is connected (the Discord ID is never sent out)
+  // FR34: the linked Discord account's username, or null if none is connected (the Discord ID is never sent out)
   discordUsername: string | null;
-// FR1, FR28: the address, as a pin on the map; null only for accounts created before it was asked for
+  // FR1, FR28: the address, as a pin on the map; null only for accounts created before it was asked for
   addressLat: number | null;
   addressLng: number | null;
 }
@@ -127,7 +127,7 @@ export async function findUserById(id: string): Promise<PublicUser | null> {
       phone: String(phone),
       creditBalance: Number(creditBalance),
       notifyOptIn: Number(notifyOptIn) === 1,
-// A linked account with no username stored still shows as connected
+      // A linked account with no username stored still shows as connected
       discordUsername: discordUserId === null ? null : String(discordUsername ?? ""),
       addressLat: lat === null ? null : Number(lat),
       addressLng: lng === null ? null : Number(lng),
@@ -177,8 +177,8 @@ export async function updateProfile(userId: string, changes: ProfileChanges): Pr
       await connection.execute(`UPDATE users SET ${sets.join(", ")} WHERE id = :userId`, binds, { autoCommit: true });
       return true;
     } catch (err) {
-// ORA-00001: unique constraint
-      if ((err as { errorNum?: number }).errorNum === 1) return false; 
+      // ORA-00001: unique constraint
+      if ((err as { errorNum?: number }).errorNum === 1) return false;
       throw err;
     }
   });

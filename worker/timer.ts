@@ -1,5 +1,5 @@
 // FR26 through FR29: the timer process.
-// FR4, FR24, FR27, NFR8: on every tick it also sends the queued Discord messages. It also runs next to the web app 
+// FR4, FR24, FR27, NFR8: on every tick it also sends the queued Discord messages. It also runs next to the web app
 import "./env";
 import { TIMER_TICK_MS } from "../lib/constants";
 import { runTick, simulationSpeed } from "../lib/orderTimer";

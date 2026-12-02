@@ -37,10 +37,10 @@ export default function RestaurantsPage() {
   const [radiusKm, setRadiusKm] = useState<number | null>(null);
   const [error, setError] = useState("");
 
-// FR8: ask the browser for the location via navigator.geolocation; denied means "show all"
+  // FR8: ask the browser for the location via navigator.geolocation; denied means "show all"
   useEffect(() => {
     if (!("geolocation" in navigator)) {
-// Deferred, so the state is never set during the effect itself (the same as Signup and Checkout)
+      // Deferred, so the state is never set during the effect itself (the same as Signup and Checkout)
       setTimeout(() => setLocation({ status: "denied" }), 0);
       return;
     }
@@ -51,7 +51,7 @@ export default function RestaurantsPage() {
     );
   }, []);
 
-// FR10: load the categories for the filter buttons
+  // FR10: load the categories for the filter buttons
   useEffect(() => {
     fetch("/api/categories")
       .then((res) => res.json())
@@ -59,7 +59,7 @@ export default function RestaurantsPage() {
       .catch(() => {});
   }, []);
 
-// FR9-FR11: reload the list whenever the location, category or search changes
+  // FR9-FR11: reload the list whenever the location, category or search changes
   useEffect(() => {
     if (location.status === "asking") return;
 
@@ -72,7 +72,7 @@ export default function RestaurantsPage() {
     if (search.trim()) params.set("search", search.trim());
 
     const controller = new AbortController();
-// FR11: wait 250 ms after typing stops, and cancel outdated requests
+    // FR11: wait 250 ms after typing stops, and cancel outdated requests
     const timer = setTimeout(() => {
       fetch(`/api/restaurants?${params}`, { signal: controller.signal })
         .then(async (res) => {

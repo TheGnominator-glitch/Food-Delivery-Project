@@ -1,4 +1,4 @@
-// FR34, FR4, FR24, FR27: Foodie's only link to Discord 
+// FR34, FR4, FR24, FR27: Foodie's only link to Discord
 // Settings come from .env.local; DISCORD_API_URL is only set by the test suites, to point at a fake server.
 const TIMEOUT_MS = 8000;
 export const AUTHORIZE_URL = "https://discord.com/oauth2/authorize";
@@ -14,7 +14,7 @@ export interface DiscordConfig {
   redirectUri: string;
 }
 
-// The Discord settings, or null if any is missing 
+// The Discord settings, or null if any is missing
 export function discordConfig(): DiscordConfig | null {
   const env = process.env;
   const config = {
@@ -44,7 +44,7 @@ export async function request(url: string, init: RequestInit): Promise<unknown> 
   try {
     data = text ? JSON.parse(text) : null;
   } catch {
-// not JSON: keep the status only
+    // not JSON: keep the status only
   }
   if (!res.ok) {
     const body = (data ?? {}) as { code?: unknown; message?: unknown };
@@ -112,7 +112,7 @@ export async function sendDirectMessage(config: DiscordConfig, discordUserId: st
     headers,
     body: JSON.stringify({ recipient_id: discordUserId }),
   })) as { id?: unknown };
-// The channel id goes into a URL path, so only digits are accepted
+  // The channel id goes into a URL path, so only digits are accepted
   if (typeof channel?.id !== "string" || !/^\d{1,20}$/.test(channel.id)) throw new DiscordError(502, null, "Discord sent no channel id");
   await request(`${config.apiUrl}/channels/${channel.id}/messages`, {
     method: "POST",

@@ -1,4 +1,4 @@
-// FR4, FR24, FR27, FR34: white-box tests for the Notifications module, one test per basis path of each of its 10 graphs, plus MC/DC for its compound decisions. 
+// FR4, FR24, FR27, FR34: white-box tests for the Notifications module, one test per basis path of each of its 10 graphs, plus MC/DC for its compound decisions.
 // Discord is replaced by a fake server (scripts/fakeDiscord.ts); the Connect and Callback routes are called inside this process so they reach the fake too. Paths that need the database down are in outage_check.ts.
 import "./env";
 import http from "http";

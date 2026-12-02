@@ -6,7 +6,7 @@ const DEFAULT_OSRM_URL = "https://routing.openstreetmap.de/routed-car";
 // The server's policy asks every app to identify itself, and allows one request per second at most
 const USER_AGENT = "Foodie/0.1 (university course project, Pereira)";
 // A margin above the 1 s rule, since network delays vary
-const MIN_GAP_MS = 1500; 
+const MIN_GAP_MS = 1500;
 const TIMEOUT_MS = 8000;
 
 let lastRequestAt = 0;
@@ -40,7 +40,7 @@ export async function fetchRoute(waypoints: Point[]): Promise<Route> {
     if (data?.code !== "Ok" || !Array.isArray(line) || line.length < 2 || !line.every(isLngLat)) {
       throw new Error(`OSRM gave no usable route (code ${String(data?.code)})`);
     }
-// The road route starts and ends on the nearest roads; the exact restaurant and pin are added at each end
+    // The road route starts and ends on the nearest roads; the exact restaurant and pin are added at each end
     const road = (line as [number, number][]).map(([lng, lat]) => ({ lat, lng }));
     return routeFromPoints("osrm", [waypoints[0], ...road, waypoints[waypoints.length - 1]]);
   } catch (err) {

@@ -17,7 +17,7 @@ const HINT: Record<Start, string> = {
     "You seem to be outside our delivery area, so the pin starts at Plaza de Bolívar. Drag it, or tap the map, to your address in Pereira.",
 };
 
-// FR1, FR6, FR28: the address, which is a pin on a map (Signup and Account; schema change 007).
+// FR1, FR6, FR28: the address, which is a pin on a map (Signup and Account).
 // With no saved point it starts at the browser's location, or at the city center if there is none (or it is outside the service area); then `guessed` stays true until the user moves the pin, so the form can ask them to.
 export function AddressPin({
   point,
@@ -28,7 +28,7 @@ export function AddressPin({
 }) {
   const [start, setStart] = useState<Start>(point === null ? "locating" : "device");
 
-// Only asks the browser for a location when there is no saved point to show
+  // Only asks the browser for a location when there is no saved point to show
   useEffect(() => {
     if (point !== null) return;
     const fallback = (why: Start) => {
@@ -49,8 +49,8 @@ export function AddressPin({
       () => fallback("none"),
       { enableHighAccuracy: true, timeout: 10000 }
     );
-// Runs once: later changes come from the map itself
-// eslint-disable-next-line react-hooks/exhaustive-deps
+    // Runs once: later changes come from the map itself
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
   return (

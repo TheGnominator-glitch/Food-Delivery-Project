@@ -8,7 +8,7 @@ import { loadOrderLines } from "./historyRepository";
 // The route column is a CLOB; this reads it as plain text
 const ROUTE_AS_TEXT = { fetchInfo: { ROUTE: { type: oracledb.STRING } } };
 
-// FR26, FR27: a notification for each status the timer reaches 
+// FR26, FR27: a notification for each status the timer reaches
 const NOTIFICATION_TYPES: Partial<Record<OrderStatus, string>> = {
   "Driver Assigned": "driver_assigned",
   "On the way": "on_the_way",
@@ -63,8 +63,8 @@ export interface TrackingOrder {
   deliveryPoint: Point;
   driver: Point | null;
   route: Route | null;
-// real minutes since the order was placed, by Oracle's clock
-  elapsedMinutes: number; 
+  // real minutes since the order was placed, by Oracle's clock
+  elapsedMinutes: number;
   restaurants: Stop[];
   items: TrackingItem[];
 }
@@ -84,7 +84,7 @@ export async function getTrackingOrder(userId: string, orderId: number | null): 
     const row = (result.rows as unknown[][])[0];
     if (!row) return null;
     const [id, status, total, dLat, dLng, drLat, drLng, route, elapsed] = row;
-// The same items as Past orders, without the prices (the page only lists what is coming)
+    // The same items as Past orders, without the prices (the page only lists what is coming)
     const lines = await loadOrderLines(connection, Number(id));
     return {
       id: Number(id),
@@ -108,13 +108,13 @@ export interface UnfinishedOrder {
   userId: string;
   status: OrderStatus;
   route: Route | null;
-// true even if the stored text could not be read
-  routeStored: boolean; 
+  // true even if the stored text could not be read
+  routeStored: boolean;
   deliveryPoint: Point;
   driver: Point | null;
   optedIn: boolean;
-// real minutes since the order was placed, by Oracle's clock
-  elapsedMinutes: number; 
+  // real minutes since the order was placed, by Oracle's clock
+  elapsedMinutes: number;
 }
 
 // FR26: every order that is not yet Delivered, oldest first
@@ -173,8 +173,8 @@ export async function saveProgress(
         oldStatus: order.status,
       }
     );
-// closing without commit changes nothing
-    if (result.rowsAffected !== 1) return false; 
+    // closing without commit changes nothing
+    if (result.rowsAffected !== 1) return false;
     const type = NOTIFICATION_TYPES[next];
     if (next !== order.status && order.optedIn && type) {
       await connection.execute(

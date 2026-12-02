@@ -31,7 +31,7 @@ export async function listCategories(): Promise<Category[]> {
   });
 }
 
-// FR9: straight-line distance in km via the haversine formula, calculated by Oracle 
+// FR9: straight-line distance in km via the haversine formula, calculated by Oracle
 const DISTANCE_KM = `6371 * 2 * ASIN(SQRT(
     POWER(SIN((r.latitude - :lat) * ACOS(-1) / 360), 2) +
     COS(:lat * ACOS(-1) / 180) * COS(r.latitude * ACOS(-1) / 180) *
@@ -43,7 +43,7 @@ export async function findRestaurants(filters: RestaurantFilters): Promise<Resta
   const conditions: string[] = [];
   let distanceColumn = "NULL";
 
-// FR9: keep restaurants within the radius, nearest first
+  // FR9: keep restaurants within the radius, nearest first
   if (filters.location) {
     distanceColumn = DISTANCE_KM;
     binds.lat = filters.location.lat;

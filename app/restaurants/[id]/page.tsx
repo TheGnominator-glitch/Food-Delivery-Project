@@ -42,7 +42,7 @@ interface Menu {
 
 // Restaurant Menu page: FR12-FR14
 export default function MenuPage() {
-// FR5: requires a logged-in user
+  // FR5: requires a logged-in user
   const user = useRequireUser();
   const { id } = useParams<{ id: string }>();
   const [menu, setMenu] = useState<Menu | null>(null);
@@ -128,16 +128,16 @@ function ItemOptions({ item }: { item: MenuItem }) {
   const toggle = (list: number[], value: number) =>
     list.includes(value) ? list.filter((v) => v !== value) : [...list, value];
 
-// FR13, FR14: the price of the chosen extras, for this item
+  // FR13, FR14: the price of the chosen extras, for this item
   const extrasTotal = item.extras
     .filter((e) => extraIds.includes(e.id))
     .reduce((sum, e) => sum + e.price, 0);
-// FR14: running total, shown for information only; the server recalculates every price itself
+  // FR14: running total, shown for information only; the server recalculates every price itself
   const total = (item.price + extrasTotal) * quantity;
   const [adding, setAdding] = useState(false);
   const [status, setStatus] = useState<{ ok: boolean; text: string } | null>(null);
 
-// FR14, FR15: add the item with its quantity and choices; the user stays on the menu
+  // FR14, FR15: add the item with its quantity and choices; the user stays on the menu
   async function addToCart() {
     setAdding(true);
     setStatus(null);
@@ -150,8 +150,8 @@ function ItemOptions({ item }: { item: MenuItem }) {
       const data = await res.json().catch(() => ({}));
       if (res.ok) {
         setStatus({ ok: true, text: "Added to cart" });
-// FR16: the cart link updates its count
-        window.dispatchEvent(new Event(CART_CHANGED_EVENT)); 
+        // FR16: the cart link updates its count
+        window.dispatchEvent(new Event(CART_CHANGED_EVENT));
       } else {
         setStatus({ ok: false, text: data.error ?? "Could not add to cart" });
       }

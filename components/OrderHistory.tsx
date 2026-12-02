@@ -34,15 +34,15 @@ interface OrderDetails {
 // FR32, FR33: the list of delivered orders, each opening its details in place.
 // Shared by the Account page and the Order Tracking page (decision: one history, two entry points).
 export function OrderHistory() {
-// undefined while loading
+  // undefined while loading
   const [orders, setOrders] = useState<HistoryEntry[] | undefined>(undefined);
   const [error, setError] = useState("");
   const [openId, setOpenId] = useState<number | null>(null);
-// Details already fetched, so opening an order a second time needs no new request
+  // Details already fetched, so opening an order a second time needs no new request
   const [details, setDetails] = useState<Record<number, OrderDetails>>({});
   const [detailError, setDetailError] = useState("");
 
-// FR32: fetch the delivered orders when the section loads
+  // FR32: fetch the delivered orders when the section loads
   useEffect(() => {
     fetch("/api/orders/history")
       .then(async (res) => {
@@ -53,7 +53,7 @@ export function OrderHistory() {
       .catch(() => setError("Could not load your past orders. Try again."));
   }, []);
 
-// FR33: "View details" fetches the full breakdown the first time, then toggles it
+  // FR33: "View details" fetches the full breakdown the first time, then toggles it
   async function toggle(id: number) {
     setDetailError("");
     if (openId === id) {

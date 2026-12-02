@@ -21,8 +21,8 @@ export function OrderBanner() {
     fetch("/api/orders/active")
       .then(async (res) => {
         const data = res.ok ? await res.json() : null;
-// null: none, or not logged in
-        if (!cancelled) setStatus(data?.order ? data.order.status : null); 
+        // null: none, or not logged in
+        if (!cancelled) setStatus(data?.order ? data.order.status : null);
       })
       .catch(() => {});
     return () => {

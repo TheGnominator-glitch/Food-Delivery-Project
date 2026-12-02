@@ -18,7 +18,7 @@ const POOL_SETTINGS = {
 const globalForDb = globalThis as unknown as { foodiePool?: Promise<Pool> };
 
 // The timer turns the pool on at start; inside the web app it is always on.
-// One off scripts keep single connections, so they can exit as soon as they finish.
+// One-off scripts keep single connections, so they can exit as soon as they finish.
 let poolEnabled = false;
 export function enablePool() {
   poolEnabled = true;
@@ -51,7 +51,7 @@ export async function closePool(): Promise<void> {
   const pending = globalForDb.foodiePool;
   globalForDb.foodiePool = undefined;
   if (!pending) return;
-// a pool that failed to open has nothing to close
+  // a pool that failed to open has nothing to close
   const pool = await pending.catch(() => undefined);
   if (pool) await pool.close(10);
 }

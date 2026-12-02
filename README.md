@@ -43,9 +43,7 @@ ALTER USER C##foodie QUOTA UNLIMITED ON USERS;
 
 ### 3. Create the tables
 
-In SQL Developer, connect as `C##foodie`, open `database/foodie_schema.sql` and run it as a script. It should creates 18 tables.
-
-Schema changes. Later changes to the tables come as numbered files in `database/`. A database created from the current `foodie_schema.sql` already includes them all. A database created earlier needs each new file run once, as `C##foodie`, in number order.
+In SQL Developer, connect as `C##foodie`, open `database/foodie_schema.sql` and run it as a script. It should create 18 tables.
 
 ### 4. Let WSL reach Oracle (Optional step)
 
@@ -67,7 +65,7 @@ Put the Oracle password in `.env.local`. Then fill in the Windows host IP:
 npx tsx scripts/ip_update.ts
 ```
 
-WSL can change that IP after a reboot so one might have to re run this multiple times
+WSL can change that IP after a reboot, so one might have to rerun this multiple times.
 
 ### 6. Check the connection
 
@@ -83,7 +81,7 @@ It should print `Connected` and the 18 table names.
 npx tsx scripts/seed.ts
 ```
 
-It adds 6 categories, 8 restaurants and 33 menu items. 
+It adds 6 categories, 8 restaurants and 33 menu items.
 
 ### 8. Run the app
 
@@ -101,11 +99,11 @@ Orders move through their statuses, and the driver moves along the route, only w
 npx tsx worker/timer.ts
 ```
 
-`Ctrl+C` stops it. `SIMULATION_SPEED` in `.env.local` sets how fast an order plays out (`10` is ten times faster than real time). 
+`Ctrl+C` stops it. `SIMULATION_SPEED` in `.env.local` sets how fast an order plays out (`10` is ten times faster than real time).
 
-On every tick the timer also sends the queued Discord notifications. Without the Discord settings below it says "Discord notifications: off" and messages simply wait in the queue; everything else works the same.
+On every tick the timer also sends the queued Discord notifications. Without the Discord settings in `.env.local` it says "Discord notifications: off" and messages simply wait in the queue; everything else works the same.
 
-### 10. Other devices 
+### 10. Other devices
 
 The main device runs everything and visitors open Foodie on their phones through a free [Tailscale Funnel](https://tailscale.com/kb/1223/funnel) address. Phones need that https address: browsers only share their location and keep the login cookie on https pages.
 
@@ -163,7 +161,7 @@ Each module has a black box suite and a white box suite. Both need the dev serve
 
 White box paths that only a database failure can reach are checked separately: stop the `OracleServiceXE` service in Windows, run `npx tsx scripts/outage_check.ts` with the dev server running, then start the service again.
 
-The tests create accounts whose IDs start with `TST` and delete them, with their carts, when they finish. 
+The tests create accounts whose IDs start with `TST` and delete them, with their carts, when they finish.
 
 ## Project structure
 

@@ -12,7 +12,7 @@ export async function DELETE(request: NextRequest) {
     await setDiscordAccount(userId, null);
     return NextResponse.json({ user: await findUserById(userId) }, { status: 200 });
   } catch (err) {
-// Unexpected errors: full details in the server log, a generic message for the client
+    // Unexpected errors: full details in the server log, a generic message for the client
     console.error("Discord disconnect error:", err);
     return NextResponse.json({ error: "Something went wrong disconnecting Discord" }, { status: 500 });
   }

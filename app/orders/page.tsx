@@ -33,13 +33,13 @@ function etaText(order: Tracking): string {
 
 // Order Tracking page: FR26, FR28-FR30, NFR2
 export default function OrdersPage() {
-// FR5: requires a logged-in user
+  // FR5: requires a logged-in user
   const user = useRequireUser();
-// undefined while loading, null when there is no active order
+  // undefined while loading, null when there is no active order
   const [order, setOrder] = useState<Tracking | null | undefined>(undefined);
   const [error, setError] = useState("");
 
-// FR30: on page load, fetch the active order with its full route
+  // FR30: on page load, fetch the active order with its full route
   useEffect(() => {
     fetch("/api/orders/tracking?route=1")
       .then(async (res) => {
@@ -50,8 +50,8 @@ export default function OrdersPage() {
       .catch(() => setError("Could not load your order. Try again."));
   }, []);
 
-// NFR2: every few seconds, re-fetch the status and the driver's position, until the order is Delivered.
-// The full route is only requested until the page has it.
+  // NFR2: every few seconds, re-fetch the status and the driver's position, until the order is Delivered.
+  // The full route is only requested until the page has it.
   const orderId = order?.id;
   const delivered = order?.status === "Delivered";
   const needsRoute = order ? order.route === null : false;

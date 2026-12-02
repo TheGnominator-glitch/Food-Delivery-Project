@@ -17,7 +17,7 @@ export async function GET(request: NextRequest) {
     const userId = await getSessionUserId(request.cookies.get(SESSION_COOKIE)?.value);
     if (!userId) return NextResponse.redirect(new URL("/login", request.url));
 
-// FR35, NFR6: without Discord settings the app keeps working; the user is told it is not available
+    // FR35, NFR6: without Discord settings the app keeps working; the user is told it is not available
     const config = discordConfig();
     if (!config) return back("unavailable");
 
@@ -27,7 +27,7 @@ export async function GET(request: NextRequest) {
     response.cookies.set(RETURN_COOKIE, returnTo, linkCookieOptions);
     return response;
   } catch (err) {
-// Unexpected errors: full details in the server log, the user goes back with an error message
+    // Unexpected errors: full details in the server log, the user goes back with an error message
     console.error("Discord connect error:", err);
     return back("error");
   }

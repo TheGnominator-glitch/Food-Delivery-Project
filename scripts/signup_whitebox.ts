@@ -51,7 +51,7 @@ const MSG = {
   R11: "We only deliver within 15 km of Plaza de Bolívar in Pereira. Move the pin closer.",
   R12: "Something went wrong creating your account",
   R13: "An account with this email already exists. Log in instead.",
-  R14: "National ID already exists",
+  R14: "ID already exists",
   // R15 answers with R13's or R14's message, whichever was taken
   R16: "Account created successfully",
 };
@@ -168,7 +168,7 @@ async function main() {
     check("CP-CB-07", "D1-D6(F) D7(T) -> R7", await post(validBody({ phone: "12ab" })), 400, MSG.R7);
     check("CP-CB-08", "D1-D7(F) D8(T) -> R8", await post(validBody({ password: "short1" })), 400, MSG.R8);
     check("CP-CB-09", "D1-D8(F) D9(T) -> R9", await post(validBody({ notifyOptIn: "false" })), 400, MSG.R9);
-    // Path 10 (schema change 006): the address arrives without its pin on the map
+    // Path 10: the address arrives without its pin on the map
     check("CP-CB-10", "D1-D9(F) D10(T) -> R10", await post(validBody({ addressLat: undefined, addressLng: undefined })), 400, MSG.R10);
     // Path 11 (service area): a valid pin, but 20 km from Plaza de Bolívar
     check("CP-CB-11", "D1-D10(F) D11(T) -> R11", await post(validBody(OUTSIDE_AREA)), 400, MSG.R11);
@@ -233,7 +233,7 @@ async function main() {
     check("MC-D9-2", "T F (false) -> accepted", await post(validBody({ notifyOptIn: false })), 201, MSG.R16);
     check("MC-D9-3", 'T T (text "false") -> rejected', await post(validBody({ notifyOptIn: "false" })), 400, MSG.R9);
 
-    // FR1, FR28 (schema change 006): each coordinate alone decides the outcome
+    // FR1, FR28: each coordinate alone decides the outcome
     console.log("\nMC/DC for D10: !isLatitude(addressLat) || !isLongitude(addressLng)");
     check("MC-D10-1", "F F (a point in Pereira) -> accepted", await post(validBody()), 201, MSG.R16);
     check("MC-D10-2", "T F (latitude 91) -> rejected", await post(validBody({ addressLat: 91 })), 400, MSG.R10);

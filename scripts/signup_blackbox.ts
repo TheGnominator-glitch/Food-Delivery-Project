@@ -84,7 +84,7 @@ async function main() {
     await expectStatus("EP-3", "phone with letters", validBody({ phone: "30012abc45" }), 400);
     await expectStatus("EP-4", "required field missing (no name)", validBody({ name: "" }), 400);
     await expectStatus("EP-5", "email already registered", validBody({ email: existing.email }), 409);
-    // FR1, FR28 (schema change 006): the address must come with its pin on the map
+    // FR1, FR28: the address must come with its pin on the map
     await expectStatus("EP-6", "address without its pin on the map", validBody({ addressLat: undefined, addressLng: undefined }), 400);
     // FR28 (service area): Foodie only delivers within 15 km of Plaza de Bolívar
     await expectStatus("EP-7", "address pin in Manizales (35 km away)", validBody({ addressLat: 5.068889, addressLng: -75.517222 }), 400);

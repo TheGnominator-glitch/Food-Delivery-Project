@@ -16,7 +16,7 @@ export function CartLink() {
   const hidden = isHidden(pathname);
   const [count, setCount] = useState<number | null>(null);
 
-// Reload the count on every page change, and whenever a page announces a cart change
+  // Reload the count on every page change, and whenever a page announces a cart change
   useEffect(() => {
     if (hidden) return;
     let cancelled = false;
@@ -24,8 +24,8 @@ export function CartLink() {
       fetch("/api/cart")
         .then(async (res) => {
           const data = res.ok ? await res.json() : null;
-// null: not logged in
-          if (!cancelled) setCount(data ? data.itemCount : null); 
+          // null: not logged in
+          if (!cancelled) setCount(data ? data.itemCount : null);
         })
         .catch(() => {});
     };

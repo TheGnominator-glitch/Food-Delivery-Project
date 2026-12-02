@@ -1,7 +1,7 @@
 import crypto from "crypto";
 import { insertSession, findSessionUserId, deleteSession } from "./sessionRepository";
 
-// FR5: cookie name and session lifetime 
+// FR5: cookie name and session lifetime
 export const SESSION_COOKIE = "foodie_session";
 export const SESSION_DAYS = 7;
 

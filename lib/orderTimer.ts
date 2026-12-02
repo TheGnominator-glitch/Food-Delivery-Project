@@ -36,8 +36,8 @@ export async function runTick(speed: number): Promise<TickReport> {
   const report: TickReport = { routes: [], changes: [], moved: 0, errors: [] };
   for (const order of await listUnfinishedOrders()) {
     try {
-// FR28: the route, through every pickup, to the delivery point.
-// A stored route that cannot be read is replaced by a straight line in memory, never re-requested, so a bad row can never make the timer call OSRM on every tick.
+      // FR28: the route, through every pickup, to the delivery point.
+      // A stored route that cannot be read is replaced by a straight line in memory, never re-requested, so a bad row can never make the timer call OSRM on every tick.
       let route = order.route;
       if (!route) {
         const plan = planDelivery(await getOrderStops(order.id), order.deliveryPoint);

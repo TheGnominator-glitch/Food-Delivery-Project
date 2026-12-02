@@ -12,10 +12,10 @@ export interface CheckoutLine {
   restaurantName: string;
   quantity: number;
   basePrice: number;
-// item price plus chosen extras
-  unitPrice: number; 
-// unitPrice times quantity
-  lineTotal: number; 
+  // item price plus chosen extras
+  unitPrice: number;
+  // unitPrice times quantity
+  lineTotal: number;
   customizations: { id: number; name: string }[];
   extras: { id: number; name: string; price: number }[];
 }
@@ -84,7 +84,7 @@ async function loadCart(connection: Connection, userId: string, lock: boolean) {
     lines.get(Number(lineId))?.customizations.push({ id: Number(id), name: String(name) });
   }
 
-// FR13: each extra's current price for this specific item
+  // FR13: each extra's current price for this specific item
   const extraResult = await connection.execute(
     `SELECT cie.cart_item_id, e.id, e.name, mie.price
      FROM cart_item_extra cie
@@ -99,7 +99,7 @@ async function loadCart(connection: Connection, userId: string, lock: boolean) {
     lines.get(Number(lineId))?.extras.push({ id: Number(id), name: String(name), price: Number(price) });
   }
 
-// FR18: prices are always calculated here
+  // FR18: prices are always calculated here
   const items = [...lines.values()];
   for (const line of items) Object.assign(line, priceLine(line.basePrice, line.extras, line.quantity));
   return { items, restaurants: [...restaurants.values()] };
@@ -148,7 +148,7 @@ export async function getCheckoutQuote(userId: string, point: Point): Promise<Ch
 // FR20, FR23-FR25: Confirm and pay. In one transaction: create the order with its items, deduct the credits, log a "spend" transaction, queue a notification if the user opted in, and empty the cart. Either all of it is saved or none of it is
 export async function placeOrder(userId: string, point: Point, expectedTotal: number): Promise<PlaceOrderResult> {
   return withConnection(async (connection) => {
-// Locking the user's row makes two simultaneous checkouts by the same user run one after the other
+    // Locking the user's row makes two simultaneous checkouts by the same user run one after the other
     const userResult = await connection.execute(
       `SELECT credit_balance, notify_opt_in FROM users WHERE id = :userId FOR UPDATE`,
       { userId }
@@ -156,20 +156,20 @@ export async function placeOrder(userId: string, point: Point, expectedTotal: nu
     const [balanceValue, optIn] = (userResult.rows as unknown[][])[0];
     const creditBalance = Number(balanceValue);
 
-// One active order at a time
+    // One active order at a time
     if (await hasActiveOrder(connection, userId)) return { outcome: "active-order" };
 
     const { items, restaurants } = await loadCart(connection, userId, true);
     if (items.length === 0) return { outcome: "empty-cart" };
 
-// FR18: the total is recalculated; if it differs from what the page showed, nothing is charged
+    // FR18: the total is recalculated; if it differs from what the page showed, nothing is charged
     const { plan, subtotal, total } = price(items, restaurants, point);
     if (total !== expectedTotal) return { outcome: "price-changed", total };
 
-// FR20: not enough credits; the page sends the user to Buy Credits
+    // FR20: not enough credits; the page sends the user to Buy Credits
     if (creditBalance < total) return { outcome: "insufficient-credits", total, creditBalance };
 
-// FR23: the order, with its delivery point
+    // FR23: the order, with its delivery point
     const orderInsert = await connection.execute(
       `INSERT INTO orders (user_id, subtotal, delivery_cost, total, delivery_lat, delivery_lng)
        VALUES (:userId, :subtotal, :deliveryCost, :total, :lat, :lng)
@@ -181,7 +181,7 @@ export async function placeOrder(userId: string, point: Point, expectedTotal: nu
     );
     const orderId = (orderInsert.outBinds as { id: number[] }).id[0];
 
-// FR23, FR33: each item, with the prices paid, so later menu changes do not alter the order
+    // FR23, FR33: each item, with the prices paid, so later menu changes do not alter the order
     for (const line of items) {
       const itemInsert = await connection.execute(
         `INSERT INTO order_item (order_id, menu_item_id, quantity, price_at_order)
@@ -204,7 +204,7 @@ export async function placeOrder(userId: string, point: Point, expectedTotal: nu
       }
     }
 
-// FR23, FR25: deduct the credits and log the spend 
+    // FR23, FR25: deduct the credits and log the spend
     await connection.execute(
       `UPDATE users SET credit_balance = credit_balance - :total WHERE id = :userId`,
       { total, userId }
@@ -215,7 +215,7 @@ export async function placeOrder(userId: string, point: Point, expectedTotal: nu
       { userId, total, orderId }
     );
 
-// FR24, FR34, NFR9: queue the confirmation only for a user who opted in; the sender comes later
+    // FR24, FR34, NFR9: queue the confirmation only for a user who opted in; the sender comes later
     if (Number(optIn) === 1) {
       await connection.execute(
         `INSERT INTO notification_queue (user_id, message_type, order_id) VALUES (:userId, 'order_placed', :orderId)`,
@@ -223,7 +223,7 @@ export async function placeOrder(userId: string, point: Point, expectedTotal: nu
       );
     }
 
-// FR23: empty the cart, deleting only the lines that were paid for 
+    // FR23: empty the cart, deleting only the lines that were paid for
     const lineIds = items.map((l) => ({ id: l.cartItemId }));
     await connection.executeMany(`DELETE FROM cart_item_customization WHERE cart_item_id = :id`, lineIds);
     await connection.executeMany(`DELETE FROM cart_item_extra WHERE cart_item_id = :id`, lineIds);

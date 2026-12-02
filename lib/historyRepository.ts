@@ -49,10 +49,10 @@ export interface OrderLine {
   name: string;
   restaurant: string;
   quantity: number;
-// the item's price paid plus its extras' prices paid
-  unitPrice: number; 
-// unitPrice times quantity
-  lineTotal: number; 
+  // the item's price paid plus its extras' prices paid
+  unitPrice: number;
+  // unitPrice times quantity
+  lineTotal: number;
   customizations: string[];
   extras: { name: string; price: number }[];
 }
@@ -103,7 +103,7 @@ export async function loadOrderLines(connection: Connection, orderId: number): P
   return lines;
 }
 
-// FR33 plus extras and cost.
+// FR33: the full details of one past order, with extras and cost.
 // The address is the delivery point, shown on a small map.
 export interface OrderDetails {
   id: number;

@@ -170,7 +170,7 @@ async function main() {
         d5?.subtotal === (paid + 3) * 2 && d5.deliveryCost === 3 && d5.total === (paid + 3) * 2 + 3 &&
         /^\d{4}-\d{2}-\d{2} \d{2}:\d{2}$/.test(d5.date) && d5.deliveryPoint.lat === DEFAULT_DELIVERY_POINT.lat && d5.deliveryPoint.lng === DEFAULT_DELIVERY_POINT.lng,
       JSON.stringify(ep5.data));
-    // FR6, FR28 (schema changes 006, 007): the address is a pin; it is saved and comes back with the profile
+    // FR6, FR28: the address is a pin; it is saved and comes back with the profile
     const ep6 = await patch({ addressLat: 4.8087, addressLng: -75.6906 });
     const pin6 = await profile(A.token);
     check("EP-AC-6", "moving the address pin -> 200, shown on the next profile load",

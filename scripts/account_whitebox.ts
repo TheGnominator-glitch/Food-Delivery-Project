@@ -220,7 +220,7 @@ async function main() {
       p15.status === 200 && (p15.data.user as { notifyOptIn?: boolean })?.notifyOptIn === true &&
         (await userRow(A.id)).optIn === 1, show(p15));
     check("CP-AC-16", 'D15(T) -> R15: notifyOptIn "true" (text) -> 400', is(await patch({ notifyOptIn: "true" }), 400, MSG.R15));
-    // FR6, FR28 (schema changes 006, 007): the address is a pin, stored with Oracle's 6 decimals
+    // FR6, FR28: the address is a pin, stored with Oracle's 6 decimals
     const p17 = await patch({ name: "Ana Diecisiete", addressLat: 4.81512345, addressLng: -75.69456789 });
     const row17 = await userRow(A.id);
     check("CP-AC-17", "D16(T) D17-D18(F): name + pin -> 200, pin saved rounded to 6 decimals",

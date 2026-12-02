@@ -1,5 +1,5 @@
 // FR5, FR7: white-box tests for the session code, one test per basis path of each graph:
-// GET /api/me (V(G) = 4), POST /api/logout (V(G) = 2), and the helpers getSessionUserId, findSessionUserId and endSession (V(G) = 2 each). 
+// GET /api/me (V(G) = 4), POST /api/logout (V(G) = 2), and the helpers getSessionUserId, findSessionUserId and endSession (V(G) = 2 each).
 // Paths that need the database to fail are checked by scripts/outage_check.ts.
 import "./env";
 import crypto from "crypto";

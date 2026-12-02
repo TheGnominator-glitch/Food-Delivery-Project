@@ -6,12 +6,12 @@ export const RETURN_COOKIE = "foodie_discord_return";
 
 export const linkCookieOptions = {
   httpOnly: true,
-// lax: the cookies are still sent when Discord sends the browser back with a normal link
+  // lax: the cookies are still sent when Discord sends the browser back with a normal link
   sameSite: "lax" as const,
   secure: process.env.NODE_ENV === "production",
   path: "/api/discord",
-// the user has 10 minutes to answer Discord
-  maxAge: 10 * 60, 
+  // the user has 10 minutes to answer Discord
+  maxAge: 10 * 60,
 };
 
 export const newState = () => crypto.randomBytes(16).toString("hex");

@@ -4,7 +4,7 @@ import "./globals.css";
 import { TopBar } from "@/components/TopBar";
 import { OrderBanner } from "@/components/OrderBanner";
 
-// The body font for every page 
+// The body font for every page
 const body = Bricolage_Grotesque({
   variable: "--font-body",
   subsets: ["latin"],

@@ -38,10 +38,10 @@ export interface CartLine {
   restaurantId: number;
   restaurantName: string;
   quantity: number;
-// item price plus chosen extras
-  unitPrice: number; 
-// unitPrice times quantity
-  lineTotal: number; 
+  // item price plus chosen extras
+  unitPrice: number;
+  // unitPrice times quantity
+  lineTotal: number;
   customizations: { id: number; name: string }[];
   extras: { id: number; name: string; price: number }[];
 }
@@ -50,8 +50,8 @@ export interface CartLine {
 export interface Cart {
   items: CartLine[];
   subtotal: number;
-// total quantity, shown on the cart link
-  itemCount: number; 
+  // total quantity, shown on the cart link
+  itemCount: number;
 }
 
 // FR15-FR17: the user's cart from the database, grouped by restaurant, at current prices
@@ -96,7 +96,7 @@ export async function getCart(userId: string): Promise<Cart> {
       lines.get(Number(lineId))?.customizations.push({ id: Number(id), name: String(name) });
     }
 
-// FR13: the extra's current price for this specific item, from menu_item_extra
+    // FR13: the extra's current price for this specific item, from menu_item_extra
     const extraResult = await connection.execute(
       `SELECT cie.cart_item_id, e.id, e.name, mie.price
        FROM cart_item_extra cie
@@ -111,7 +111,7 @@ export async function getCart(userId: string): Promise<Cart> {
       lines.get(Number(lineId))?.extras.push({ id: Number(id), name: String(name), price: Number(price) });
     }
 
-// FR16: prices are always calculated here
+    // FR16: prices are always calculated here
     const items: CartLine[] = [];
     for (const { basePrice, ...line } of lines.values()) {
       items.push({ ...line, ...priceLine(basePrice, line.extras, line.quantity) });
@@ -145,7 +145,7 @@ export async function addCartItem(
   extraIds: number[]
 ): Promise<AddResult> {
   return withConnection(async (connection) => {
-// This item's lines already in the cart, locked until the end of this transaction
+    // This item's lines already in the cart, locked until the end of this transaction
     const lineResult = await connection.execute(
       `SELECT id, quantity FROM cart_item
        WHERE user_id = :userId AND menu_item_id = :menuItemId
@@ -175,22 +175,22 @@ export async function addCartItem(
       for (const [lineId, id] of chosenExtras.rows as unknown[][]) byId.get(Number(lineId))?.extraIds.push(Number(id));
     }
 
-// Merge into a line with exactly the same choices, if there is one
+    // Merge into a line with exactly the same choices, if there is one
     const match = existing.find(
       (line) => sameIds(line.customizationIds, customizationIds) && sameIds(line.extraIds, extraIds)
     );
     if (match) {
       const merged = match.quantity + quantity;
       if (merged > MAX_ITEM_QUANTITY) {
-// closing without commit changes nothing
-        return { outcome: "over-limit", quantity: match.quantity }; 
+        // closing without commit changes nothing
+        return { outcome: "over-limit", quantity: match.quantity };
       }
       await connection.execute(`UPDATE cart_item SET quantity = :quantity WHERE id = :id`, { quantity: merged, id: match.id });
       await connection.commit();
       return { outcome: "merged", cartItemId: match.id, quantity: merged };
     }
 
-// Otherwise a new line, with its choices
+    // Otherwise a new line, with its choices
     const inserted = await connection.execute(
       `INSERT INTO cart_item (user_id, menu_item_id, quantity)
        VALUES (:userId, :menuItemId, :quantity)
@@ -210,8 +210,8 @@ export async function addCartItem(
         extraIds.map((id) => ({ cartItemId, id }))
       );
     }
-// the line and its choices are saved together, or not at all
-    await connection.commit(); 
+    // the line and its choices are saved together, or not at all
+    await connection.commit();
     return { outcome: "added", cartItemId, quantity };
   });
 }
@@ -237,7 +237,7 @@ export async function removeCartItem(userId: string, cartItemId: number): Promis
     );
     if ((owned.rows as unknown[][]).length === 0) return false;
 
-// The choices first, since they point at the line
+    // The choices first, since they point at the line
     await connection.execute(`DELETE FROM cart_item_customization WHERE cart_item_id = :id`, { id: cartItemId });
     await connection.execute(`DELETE FROM cart_item_extra WHERE cart_item_id = :id`, { id: cartItemId });
     await connection.execute(`DELETE FROM cart_item WHERE id = :id`, { id: cartItemId });

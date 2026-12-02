@@ -14,9 +14,9 @@ export async function GET(request: NextRequest) {
       return NextResponse.json({ error: "Not logged in" }, { status: 401 });
     }
 
-// FR28: the delivery point from the map pin
+    // FR28: the delivery point from the map pin
     const params = request.nextUrl.searchParams;
-// T1, T2: a missing or blank value counts as missing (Number("") would otherwise read it as 0)
+    // T1, T2: a missing or blank value counts as missing (Number("") would otherwise read it as 0)
     const lat = !params.get("lat")?.trim() ? NaN : Number(params.get("lat"));
     const lng = !params.get("lng")?.trim() ? NaN : Number(params.get("lng"));
     if (!isLatitude(lat) || !isLongitude(lng)) {
@@ -25,7 +25,7 @@ export async function GET(request: NextRequest) {
 
     return NextResponse.json(await getCheckoutQuote(userId, toStoredPrecision({ lat, lng })), { status: 200 });
   } catch (err) {
-// Unexpected errors: full details in the server log, a generic message for the client
+    // Unexpected errors: full details in the server log, a generic message for the client
     console.error("Checkout quote error:", err);
     return NextResponse.json({ error: "Something went wrong loading checkout" }, { status: 500 });
   }
@@ -39,29 +39,29 @@ export async function POST(request: NextRequest) {
       return NextResponse.json({ error: "Not logged in" }, { status: 401 });
     }
 
-// Read the body safely, so malformed JSON gets a 400 instead of crashing the handler
+    // Read the body safely, so malformed JSON gets a 400 instead of crashing the handler
     let body;
     try {
       body = await request.json();
     } catch {
       return badRequest("Request body is not valid JSON");
     }
-// The body must be a JSON object
+    // The body must be a JSON object
     if (typeof body !== "object" || body === null || Array.isArray(body)) {
       return badRequest("Request body must be a JSON object");
     }
 
-// FR28: the delivery point from the map pin
+    // FR28: the delivery point from the map pin
     const { lat, lng, expectedTotal } = body;
     if (!isLatitude(lat) || !isLongitude(lng)) {
       return badRequest(COORDINATES);
     }
-// FR28: orders only go inside the service area (GET still prices any point, so the page can show the figures)
+    // FR28: orders only go inside the service area (GET still prices any point, so the page can show the figures)
     const point = toStoredPrecision({ lat, lng });
     if (!isInServiceArea(point)) {
       return badRequest(OUTSIDE_SERVICE_AREA);
     }
-// FR18: the total the page showed, so a price change is caught instead of charged
+    // FR18: the total the page showed, so a price change is caught instead of charged
     if (typeof expectedTotal !== "number" || !Number.isFinite(expectedTotal) || expectedTotal < 0) {
       return badRequest("expectedTotal must be the total shown on the page");
     }
@@ -78,7 +78,7 @@ export async function POST(request: NextRequest) {
           { status: 409 }
         );
       case "insufficient-credits":
-// FR20: the page sends the user to Buy Credits
+        // FR20: the page sends the user to Buy Credits
         return NextResponse.json(
           { error: "Not enough credits", total: result.total, creditBalance: result.creditBalance },
           { status: 402 }
@@ -90,7 +90,7 @@ export async function POST(request: NextRequest) {
         );
     }
   } catch (err) {
-// Unexpected errors: full details in the server log, a generic message for the client
+    // Unexpected errors: full details in the server log, a generic message for the client
     console.error("Checkout error:", err);
     return NextResponse.json({ error: "Something went wrong placing your order" }, { status: 500 });
   }

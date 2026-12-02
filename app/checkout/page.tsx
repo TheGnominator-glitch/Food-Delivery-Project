@@ -33,26 +33,26 @@ interface Quote {
 
 // Checkout page: FR18-FR20, FR23
 export default function CheckoutPage() {
-// FR5: requires a logged-in user
+  // FR5: requires a logged-in user
   const user = useRequireUser();
   const router = useRouter();
-// FR28: where the pin is. It starts at the saved address pin; accounts without one start at the browser's location instead. Dragging, or the two buttons, choose another point for this order.
+  // FR28: where the pin is. It starts at the saved address pin; accounts without one start at the browser's location instead. Dragging, or the two buttons, choose another point for this order.
   const savedPin: Point | null =
     user && user.addressLat !== null && user.addressLng !== null ? { lat: user.addressLat, lng: user.addressLng } : null;
   const [chosen, setChosen] = useState<Point | null>(null);
   const [devicePoint, setDevicePoint] = useState<Point | null>(null);
   const point = chosen ?? savedPin ?? devicePoint;
-// Without a saved pin: whether the browser's location was used, missing, or outside the service area
+  // Without a saved pin: whether the browser's location was used, missing, or outside the service area
   const [deviceStart, setDeviceStart] = useState<"used" | "none" | "outside">("used");
   const [locating, setLocating] = useState(false);
   const [quote, setQuote] = useState<Quote | null>(null);
   const [reload, setReload] = useState(0);
   const [paying, setPaying] = useState(false);
-// Two kinds of message: loading the figures failed (cleared by the next successful load), and what the user's last action led to (a changed price, a location that could not be found), kept until they act again
+  // Two kinds of message: loading the figures failed (cleared by the next successful load), and what the user's last action led to (a changed price, a location that could not be found), kept until they act again
   const [quoteError, setQuoteError] = useState("");
   const [error, setError] = useState("");
 
-// FR28: without a saved address pin, start at the browser's location, or at the city center if there is none or it is outside the service area
+  // FR28: without a saved address pin, start at the browser's location, or at the city center if there is none or it is outside the service area
   const hasSavedPin = savedPin !== null;
   useEffect(() => {
     if (!user || hasSavedPin) return;
@@ -75,13 +75,13 @@ export default function CheckoutPage() {
     );
   }, [user, hasSavedPin]);
 
-// FR28: a new delivery point for this order, from the map or the buttons; it answers the last message
+  // FR28: a new delivery point for this order, from the map or the buttons; it answers the last message
   function choosePoint(p: Point) {
     setChosen(p);
     setError("");
   }
 
-// FR28: "Use my current location", for an order going somewhere other than the saved address
+  // FR28: "Use my current location", for an order going somewhere other than the saved address
   function goToCurrentLocation() {
     if (!("geolocation" in navigator)) {
       setError("Your browser cannot share its location. Move the pin instead.");
@@ -101,7 +101,7 @@ export default function CheckoutPage() {
     );
   }
 
-// FR18, FR19: recalculate on load and whenever the pin moves; outdated requests are cancelled
+  // FR18, FR19: recalculate on load and whenever the pin moves; outdated requests are cancelled
   const lat = point?.lat;
   const lng = point?.lng;
   useEffect(() => {
@@ -121,7 +121,7 @@ export default function CheckoutPage() {
     return () => controller.abort();
   }, [lat, lng, reload]);
 
-// FR20, FR23: Confirm and pay
+  // FR20, FR23: Confirm and pay
   async function confirmAndPay() {
     if (!point || !quote || !isInServiceArea(point)) return;
     setPaying(true);
@@ -134,13 +134,13 @@ export default function CheckoutPage() {
       });
       const data = await res.json().catch(() => ({}));
       if (res.status === 201) {
-// FR23: back to Home (system flow); the cart link refreshes its count
+        // FR23: back to Home (system flow); the cart link refreshes its count
         window.dispatchEvent(new Event(CART_CHANGED_EVENT));
         router.replace("/home");
         return;
       }
       if (res.status === 402) {
-// FR20: not enough credits; Buy Credits returns here afterwards, with the cart intact
+        // FR20: not enough credits; Buy Credits returns here afterwards, with the cart intact
         router.push(`/credits?${new URLSearchParams({ returnTo: "/checkout" })}`);
         return;
       }
@@ -156,7 +156,7 @@ export default function CheckoutPage() {
     return <LoadingScreen />;
   }
 
-// FR28: whether the pin is outside the service area right now
+  // FR28: whether the pin is outside the service area right now
   const outside = !isInServiceArea(point);
 
   return (

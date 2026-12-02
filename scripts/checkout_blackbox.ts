@@ -1,4 +1,4 @@
-// FR18-FR20, FR23, FR25, FR28: black-box tests for checkout (GET and POST /api/checkout), using the five techniques. About half of roughly 40 candidate cases. The map and the redirects happen in the browser, o they are covered by the manual checklist in the module documentation.
+// FR18-FR20, FR23, FR25, FR28: black-box tests for checkout (GET and POST /api/checkout), using the five techniques. About half of roughly 40 candidate cases. The map and the redirects happen in the browser, so they are covered by the manual checklist in the module documentation.
 import "./env";
 import oracledb from "oracledb";
 

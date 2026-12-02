@@ -26,12 +26,12 @@ export function DeliveryMap({
   const fixedRef = useRef(fixed);
   const onChangeRef = useRef(onChange);
 
-// Always call the latest onChange without rebuilding the map
+  // Always call the latest onChange without rebuilding the map
   useEffect(() => {
     onChangeRef.current = onChange;
   }, [onChange]);
 
-// Leaflet needs the browser, so it is loaded here, after the page is on screen, and created once
+  // Leaflet needs the browser, so it is loaded here, after the page is on screen, and created once
   useEffect(() => {
     let cancelled = false;
     import("leaflet").then((L) => {
@@ -62,7 +62,7 @@ export function DeliveryMap({
     };
   }, []);
 
-// When the page moves the point itself, move the pin and bring it into view; a point that came from dragging is already where the pin is, so the map stays still
+  // When the page moves the point itself, move the pin and bring it into view; a point that came from dragging is already where the pin is, so the map stays still
   useEffect(() => {
     const marker = markerRef.current;
     if (!marker) return;
@@ -72,6 +72,6 @@ export function DeliveryMap({
     mapRef.current?.panTo([point.lat, point.lng]);
   }, [point.lat, point.lng]);
 
-// isolate: Leaflet's layers use high z-indexes, so the map keeps them to itself and never covers the top bar or banner
+  // isolate: Leaflet's layers use high z-indexes, so the map keeps them to itself and never covers the top bar or banner
   return <div ref={containerRef} className={`${fixed ? "h-40" : "h-64"} isolate w-full overflow-hidden border border-line`} />;
 }
