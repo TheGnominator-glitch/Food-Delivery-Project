@@ -1,6 +1,4 @@
-// FR6, FR28, FR32, FR33, FR36: white-box tests for the Account module, one test per basis path of each of its
-// 8 graphs, plus MC/DC for the compound decisions of PATCH /api/me.
-// Graphs: diagrams/cfg/account_profile_cfg.png and diagrams/cfg/account_history_cfg.png
+// FR6, FR28, FR32, FR33, FR36: white-box tests for the Account module, one test per basis path of each of its 8 graphs, plus MC/DC for the compound decisions of PATCH /api/me.
 import "./env";
 import oracledb from "oracledb";
 import { emailTakenByOther, updateProfile } from "../lib/userRepository";
